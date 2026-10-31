@@ -1,0 +1,30 @@
+# Group3_AT – H3A one-handed keyboard prototype (SolidCraft v0.16.2)
+
+## Layout
+- parts/      one design per part, each modelled in assembly coordinates
+- assembly/   H3A_Assembly.solidcraft – inserts all parts (62 occurrences)
+- reference/  Group3_01.solidcraft – first all-in-one model (switch layer broken, do not use)
+- tools/      Python generators + insert_test.solidcraft (template with one Insert Design per part)
+- export/     STL/STEP output for printing
+
+## Parts (Z = layer stack, mm)
+| File | Body | Z |
+|---|---|---|
+| H3A_Base | Base stand: tray, 5 mm walls, 1.5 mm floor, 4 standoffs, 12 x 3.6 wire slot to pod, 4 x D1.8 screw holes | -8.8 .. 0 |
+| H3A_ControllerPod | Compact pod on the right side: tray 23.5 x 55.5, 1.6 walls, rounded corners, USB notch at back, 4 x D1.8 Pico holes; lid 1.2 | -8.8 .. -2.0 |
+| H3A_ConnectorLayer | PCB dummy 115.3 x 96.25 x 1.6, MX footprint holes | -5.1 .. -3.5 |
+| H3A_MCU | Pico dummy 21 x 51 x 1, in the pod | -7.3 .. -6.3 |
+| H3A_SwitchPlate | 126.3 x 107.25 x 1.5, 29 x 14 mm cutouts, 4 x D2.2 | 0 .. 1.5 |
+| H3A_Switch | Cherry MX dummy at key (0,0), placed 29x | -6.8 .. 13.1 |
+| H3A_Keycap_1u / _2u | Low profile 18 x 18 / 37.05 x 18, sides tapered 17.7 deg to a 15 mm top, R2 corners, spherical dish 0.6 deep, hollow (1 mm wall), D6 stem boss with 4.1 socket; placed 28x / 1x | 10.0 .. 14.7 |
+
+Key centres: X = 0, 19.05 ... 95.25 / Y = 0 ... -57.15; thumb row Y = -76.2 at X 0, 19.05, 38.1, 66.675 (Space 2u), 95.25.
+
+## Rebuild
+    cd tools
+    python3 build_parts.py ../parts      (base, plate, PCB, MCU only; switch, keycaps and pod are made in SolidCraft)
+    python3 build_assembly.py insert_test.solidcraft ../assembly/H3A_Assembly.solidcraft   (old, without pod)
+Current assembly: assembly/H3A_Assembly_mcp.solidcraft, built through the SolidCraft MCP server (insert parts, copy
+switch/keycap occurrences to the key centres); STEP in export/H3A_Assembly.step.
+If a part changes, re-insert it in insert_test (ASSEMBLE > Insert Design) or open the assembly and
+check that the change appears: the assembly stores a STEP snapshot of each part plus a link to the file.
