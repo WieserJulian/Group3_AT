@@ -29,6 +29,10 @@ table), so the hand slides from the rest onto the guards.
 - `H3A_Keyguard_3x4` – parametric (`cols`, `rows`); the hole chamfer picks are for 3x4 only.
 - `H3A_PalmRest` – hollow, open bottom, front top edge R5, cable notches facing each module, USB notch at the back.
   The controller (Pico) goes inside; no mount modelled yet.
+- `H3A_PCB_3x4`, `H3A_PCB_Thumb_2x3` – PCB dummies (outline + switch centre holes). PCB layout: [PCB_PLAN.md](PCB_PLAN.md).
+- `common/H3A_Pico_RP2040` – Raspberry Pi Pico with soldered male headers (51 x 21 x 1, datasheet holes and pin grid,
+  USB/RP2040/BOOTSEL blocks, header strip 2.5 + pins 6 mm), soldered into `H3A_RestBoard` (40 x 68), which is screwed
+  to 4 posts inside the rest. USB in the back notch.
 - Reused: `5_split_left/H3A_Keyguard_Thumb_2x3`, `5_split_left/H3A_Keycap_2u_24_Choc`, common switch and caps.
 
 Every part prints on a normal bed (largest: rest, 50 x 196 mm). The module centres live in `PINKY_C`, `INDEX_C`,
@@ -38,7 +42,8 @@ module, move its notch in `H3A_PalmRest.sc` too.
 ## Checks
 
 Every part's volume matched the hand calculation (case 19079, thumb case 13006, guard 33450, rest 50064 mm³).
-No interference in the assembly (65 bodies).
+PCB dummies 11155 / 5651 mm³, rest board 4277 mm³, Pico 1973 mm³, rest with posts 51011 mm³.
+No interference in the assembly (70 bodies, PCBs, rest board and Pico included).
 
 ## Open
 

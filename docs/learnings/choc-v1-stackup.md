@@ -13,6 +13,8 @@ What we learned moving H3A from Cherry MX to Kailh Choc V1 (Choc Brown). Values 
 
 ## Switch reference (Kailh Choc V1)
 
+Drawing: [docs/kailh_choc_v1_drawing.png](../kailh_choc_v1_drawing.png) (top, side and bottom view).
+
 | Value | mm | Source |
 |---|---|---|
 | Stem slots | 1.20 x 3.00, pitch 5.70 along X | datasheet values given in the task |
@@ -20,9 +22,10 @@ What we learned moving H3A from Cherry MX to Kailh Choc V1 (Choc Brown). Values 
 | Housing / plate cutout | 15.0 x 15.0 / 13.8 x 13.8 | datasheet values given in the task |
 | Plate thickness | 1.2 (clips grip ≤ 1.3) | [Sofle #136](https://github.com/josefadamcik/SofleKeyboard/issues/136), [Keyboardio forum](https://community.keyboard.io/t/low-profile-switches-on-atreus/4725) |
 | Plate bottom to PCB top | 1.0 | [Printables Choc plate fork](https://www.printables.com/model/262231-kalih-choc-v1-plate-support-fork) |
-| Housing top above plate top | 2.8 (Z 4.0) | **[Unverified]** from "8 mm total height" in a seller listing |
+| Housing top above plate top | 2.8 (Z 4.0) | Kailh drawing (housing 5.0 = 2.8 above + 2.2 below the flange) |
 | Stem block | 10 x 4.5 | **[Unverified]** guess |
-| Pin length below PCB | — | **[Unverified]**, not modelled |
+| Centre post / side posts | Ø3.2 / 2 x Ø1.8 at x ±5.5, 2.65 long below the housing | Kailh drawing |
+| Electrical pins | (0, −5.9) and (−5.0, −3.8), 3.0 long below the housing; Ø0.8 **[Unverified]** | Kailh drawing (bottom view turned to our axes: stem slots along X, as the KiCad Choc footprint) |
 
 ## Z stack used in `versions/` (plate bottom = Z 0, same as MX)
 
@@ -37,7 +40,9 @@ What we learned moving H3A from Cherry MX to Kailh Choc V1 (Choc Brown). Values 
 - **Check this:** cap underside (Z 7.0) to housing top (Z 4.0) = 3.0 mm = full travel, so **no margin**. Fix once the
   housing height is measured (`housing_top_z` in `common/H3A_Switch_Choc.sc`, `CAP_Z` in
   `tools/build_assembly_choc.py`).
-- The Choc PCB dummy has no footprint holes and the switch dummy has no pins (same open point as MX issue #2).
+- The switch dummy has its posts and pins (Kailh drawing, bottom Z −4.0). **The common PCB dummy
+  (`H3A_ConnectorLayer_Choc`) still has no footprint holes**, so versions 0–4 report 29 pin/PCB interferences
+  (22.6 mm³ each). Version 6's PCB dummies have the holes (Ø3.4 centre, Ø1.9 posts, Ø1.2 pins) and are clean.
 
 ## Keycap rules
 

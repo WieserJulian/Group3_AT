@@ -11,6 +11,9 @@ Traps and working patterns found while an agent (Claude Code + SolidCraft MCP, a
   added with `--allow-path`. A temp/scratch folder is refused.
 - **`new_design` as a step inside `batch`, right after opening an assembly, did not clear it**: the next part was built
   into the assembly. Call the `new_design` tool directly and check `inspect_design` shows no bodies.
+- **`open` on a path that was opened earlier in the session can return the old in-memory copy**, even after the file
+  was rewritten on disk (seen with an assembly rebuilt by `build_assembly_choc.py`: old transforms, new part missing).
+  Call `new_design` first, then `open`, and check the feature count.
 - The app writes `.~<file>.lock` next to every open design. These are ignored in `.gitignore`. Don't move or
   overwrite a design while its lock file exists.
 

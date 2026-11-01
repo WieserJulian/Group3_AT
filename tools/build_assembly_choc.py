@@ -37,6 +37,10 @@ PINKY_C, INDEX_C, THUMB_C, REST_C = (-68, -12), (68, 0), (56, -98), (0, -43)
 def grid(c, cols, rows): return [(c[0] + (i - (cols - 1) / 2) * BIG, c[1] + ((rows - 1) / 2 - j) * BIG) for j in range(rows) for i in range(cols)]
 REST_1U = flat(grid(PINKY_C, 3, 4) + grid(INDEX_C, 3, 4) + grid((THUMB_C[0], THUMB_C[1] - 12), 2, 2))
 REST_2U = flat([(THUMB_C[0], THUMB_C[1] + BIG)])                              # Space, top row of the thumb module
+# Pico in the palm rest, USB (+Y) in the rest's back notch, its header pins soldered through the rest board.
+# Rest board top Z -3.4 (= PalmRest/RestBoard board_top) + 2.5 header strip = Pico board bottom Z -0.9.
+PICO_AT = [(I3, (0.0, 27.0, -0.9))]
+REST_BOARD_AT = flat([(0, 18)])                                               # 40 x 68 board, screwed to the rest's posts
 
 C = "common/"
 BASE = {"H3A_Base": C + "H3A_Base_Choc.sc", "H3A_ConnectorLayer": C + "H3A_ConnectorLayer_Choc.sc",
@@ -70,7 +74,11 @@ VARIANTS = {  # name: (folder, part swaps, dropped components, added {component:
                               "H3A_ThumbCase": (V + "6_rest_thumb/H3A_ThumbCase_2x3.sc", "Case", flat([THUMB_C])),
                               "H3A_PalmRest": (V + "6_rest_thumb/H3A_PalmRest.sc", "PalmRest", flat([REST_C])),
                               "H3A_Keyguard_3x4": (V + "6_rest_thumb/H3A_Keyguard_3x4.sc", "Keyguard", flat([PINKY_C, INDEX_C])),
-                              "H3A_Keyguard_Thumb": (V + "5_split_left/H3A_Keyguard_Thumb_2x3.sc", "Keyguard", flat([THUMB_C]))},
+                              "H3A_Keyguard_Thumb": (V + "5_split_left/H3A_Keyguard_Thumb_2x3.sc", "Keyguard", flat([THUMB_C])),
+                              "H3A_PCB_3x4": (V + "6_rest_thumb/H3A_PCB_3x4.sc", "PCB", flat([PINKY_C, INDEX_C])),
+                              "H3A_PCB_Thumb": (V + "6_rest_thumb/H3A_PCB_Thumb_2x3.sc", "PCB", flat([THUMB_C])),
+                              "H3A_Pico": (C + "H3A_Pico_RP2040.sc", "Pico", PICO_AT),
+                              "H3A_RestBoard": (V + "6_rest_thumb/H3A_RestBoard.sc", "RestBoard", REST_BOARD_AT)},
                              REST_1U, REST_2U),
 }
 
