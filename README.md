@@ -1,6 +1,11 @@
 # Group3_AT – H3A one-handed keyboard prototype (SolidCraft v0.16.2)
 
-## Layout
+## Choc versions (current work)
+- versions/<n>_<idea>/  one folder per idea: assembly, its own parts (.sc + .step), iso picture, README
+- common/               Choc parts shared by all versions (base, plate, switch, PCB dummy, flat caps; keycaps/ = fit tests)
+- Rebuild: `python tools/build_assembly_choc.py`. Overview: docs/learnings/accessibility-layout-options.md
+
+## Layout (original Cherry MX model)
 - parts/      one design per part, each modelled in assembly coordinates
 - assembly/   H3A_Assembly.solidcraft – inserts all parts (62 occurrences)
 - reference/  Group3_01.solidcraft – first all-in-one model (switch layer broken, do not use)

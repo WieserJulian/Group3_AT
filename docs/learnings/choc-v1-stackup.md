@@ -24,7 +24,7 @@ What we learned moving H3A from Cherry MX to Kailh Choc V1 (Choc Brown). Values 
 | Stem block | 10 x 4.5 | **[Unverified]** guess |
 | Pin length below PCB | — | **[Unverified]**, not modelled |
 
-## Z stack used in `assembly/choc/` (plate bottom = Z 0, same as MX)
+## Z stack used in `versions/` (plate bottom = Z 0, same as MX)
 
 | Part | MX (Z) | Choc (Z) |
 |---|---|---|
@@ -35,7 +35,7 @@ What we learned moving H3A from Cherry MX to Kailh Choc V1 (Choc Brown). Values 
 | Base standoffs (top) | −5.1 | −2.6 (+2.5 mm) |
 
 - **Check this:** cap underside (Z 7.0) to housing top (Z 4.0) = 3.0 mm = full travel, so **no margin**. Fix once the
-  housing height is measured (`housing_top_z` in `parts/choc/H3A_Switch_Choc.sc`, `CAP_Z` in
+  housing height is measured (`housing_top_z` in `common/H3A_Switch_Choc.sc`, `CAP_Z` in
   `tools/build_assembly_choc.py`).
 - The Choc PCB dummy has no footprint holes and the switch dummy has no pins (same open point as MX issue #2).
 
@@ -43,9 +43,9 @@ What we learned moving H3A from Cherry MX to Kailh Choc V1 (Choc Brown). Values 
 
 - Cap size = `units × pitch − gap`. Native Choc grid: 18 x 17, gap 0.5 → 1u 17.5 x 16.5, 2u 35.5 x 16.5.
   On our 19.05 grid: gap 1.05 → 1u **18 x 18**, 2u **37.05 x 18** (same as the MX dummies).
-- All caps are one parametric design (`parts/keycaps/*.sc`): `cap_t` 2.0 solid, `edge_r` 1.0, `top_fillet` 0.6,
+- All caps are one parametric design (`common/H3A_Keycap_*_Choc.sc`, `common/keycaps/*.sc`): `cap_t` 2.0 solid, `edge_r` 1.0, `top_fillet` 0.6,
   legs `(leg_w − fit_clear) x (leg_l − fit_clear)` x 2.8, `leg_chamfer` 0.3. Size comes from `key_units`,
   `key_pitch_x/y`, `key_gap`.
 - A single centre switch for the 2u space key (no stabilizer). Fine for 1.5u–2u; wider needs a Choc stabilizer.
-- **FDM fit test pending:** `parts/keycaps/choc_v1_cap_fit_0.00…0.20.stl` (fit_clear 0.00–0.20, the value is
+- **FDM fit test pending:** `common/keycaps/choc_v1_cap_fit_0.00…0.20.stl` (fit_clear 0.00–0.20, the value is
   engraved under the cap). Print, try on a real switch, then set `fit_clear` for all caps. Current default 0.10.
