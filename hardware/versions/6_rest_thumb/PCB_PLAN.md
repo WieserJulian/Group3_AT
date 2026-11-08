@@ -2,7 +2,7 @@
 
 Three small boards, one per key module, plus a rest board with the Pico in the palm rest. Each key board has a
 connector, and cables run through the case notches into the rest. Same matrix and firmware as H3A
-(`h3a_qmk/keyboards/h3a`: rows GP0–GP4, columns GP5–GP10, `COL2ROW`).
+(`software/h3a_qmk/keyboards/h3a`: rows GP0–GP4, columns GP5–GP10, `COL2ROW`).
 
 | Board | Qty | Size (mm) | Keys | Wires | CAD dummy |
 |---|---|---|---|---|---|
@@ -20,7 +20,7 @@ The key boards are under 100 x 100 mm (the cheap size at most PCB fabs).
   (≈ 1.8, **[Unverified]**), diodes (≈ 1.1) and the vertical connector + plug.
 - Checked in `H3A_Choc_6_RestThumb.solidcraft`: no interference (70 bodies).
 
-## Rest board and Pico (`H3A_RestBoard`, `common/H3A_Pico_RP2040`)
+## Rest board and Pico (`H3A_RestBoard`, `hardware/common/H3A_Pico_RP2040`)
 
 The Pico has male headers soldered underneath (2.5 mm plastic strip, pins 6 mm below it). The headers are
 soldered **through** the rest board:

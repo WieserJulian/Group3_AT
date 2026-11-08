@@ -24,7 +24,7 @@ Traps and working patterns found while an agent (Claude Code + SolidCraft MCP, a
   relative path to the part design. Occurrences carry a 4x4 transform (translation in the 4th row).
 - Components, occurrences and features share one id counter (`next_id`).
 - So an assembly can be generated: export each part as STEP, swap the blob, edit occurrences.
-  See `tools/build_assembly.py` (MX) and `tools/build_assembly_choc.py` (all Choc variants from one table).
+  See `software/tools/build_assembly.py` (MX) and `software/tools/build_assembly_choc.py` (all Choc variants from one table).
 
 ## Modelling patterns that worked
 

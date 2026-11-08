@@ -14,7 +14,7 @@ pinky on the left, thumb on the right). Typing is still one finger, one key at a
 
 ## Firmware
 
-Use `h3a_qmk/keyboards/h3a` (default keymap). Wire each switch to the matrix position of the same H3A key; the firmware
+Use `software/h3a_qmk/keyboards/h3a` (default keymap). Wire each switch to the matrix position of the same H3A key; the firmware
 doesn't care where the switch sits.
 
 ## Parts
@@ -23,7 +23,7 @@ doesn't care where the switch sits.
   1.2 mm under each cluster (Choc clips), 13.8 mm cutouts, D1.8 pilot holes for the guard posts, USB notch at the back.
   The cross-section follows `tent`, `x_h`, `s_end`, `z_bot`. **The wing cutouts do not**: they are sketches on fixed
   tilted planes. A new tilt angle means redrawing the wing sketches and changing `SPLIT_DEG`/`SPLIT_XH` in
-  `tools/build_assembly_choc.py`.
+  `software/tools/build_assembly_choc.py`.
 - `H3A_Keyguard_Index_5x4`, `H3A_Keyguard_Side_2x2` (pinky), `H3A_Keyguard_Thumb_2x3` (42 mm Space hole).
 - `H3A_Keycap_2u_24_Choc` – the common 2u cap with `key_pitch` 24 and `key_gap` 6 (42 x 18).
 

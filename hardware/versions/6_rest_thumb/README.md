@@ -18,7 +18,7 @@ table), so the hand slides from the rest onto the guards.
 
 ## Firmware
 
-`h3a_qmk/keyboards/h3a` (default keymap). Wire each switch to the matrix position of the same H3A key.
+`software/h3a_qmk/keyboards/h3a` (default keymap). Wire each switch to the matrix position of the same H3A key.
 
 ## Parts
 
@@ -30,13 +30,13 @@ table), so the hand slides from the rest onto the guards.
 - `H3A_PalmRest` – hollow, open bottom, front top edge R5, cable notches facing each module, USB notch at the back.
   The controller (Pico) goes inside; no mount modelled yet.
 - `H3A_PCB_3x4`, `H3A_PCB_Thumb_2x3` – PCB dummies (outline + switch centre holes). PCB layout: [PCB_PLAN.md](PCB_PLAN.md).
-- `common/H3A_Pico_RP2040` – Raspberry Pi Pico with soldered male headers (51 x 21 x 1, datasheet holes and pin grid,
+- `hardware/common/H3A_Pico_RP2040` – Raspberry Pi Pico with soldered male headers (51 x 21 x 1, datasheet holes and pin grid,
   USB/RP2040/BOOTSEL blocks, header strip 2.5 + pins 6 mm), soldered into `H3A_RestBoard` (40 x 68), which is screwed
   to 4 posts inside the rest. USB in the back notch.
 - Reused: `5_split_left/H3A_Keyguard_Thumb_2x3`, `5_split_left/H3A_Keycap_2u_24_Choc`, common switch and caps.
 
 Every part prints on a normal bed (largest: rest, 50 x 196 mm). The module centres live in `PINKY_C`, `INDEX_C`,
-`THUMB_C`, `REST_C` in `tools/build_assembly_choc.py`. **The rest's cable notches are at fixed y**: if you move a
+`THUMB_C`, `REST_C` in `software/tools/build_assembly_choc.py`. **The rest's cable notches are at fixed y**: if you move a
 module, move its notch in `H3A_PalmRest.sc` too.
 
 ## Checks

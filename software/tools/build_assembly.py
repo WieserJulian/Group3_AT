@@ -1,4 +1,4 @@
-"""Builds assembly/H3A_Assembly.solidcraft from tools/insert_test.solidcraft (one Insert Design per part,
+"""Builds hardware/assembly/H3A_Assembly.solidcraft from software/tools/insert_test.solidcraft (one Insert Design per part,
 made in SolidCraft) by adding occurrences of the switch and keycaps at every key centre."""
 import json, zipfile, sys, copy
 SRC, DST = sys.argv[1], sys.argv[2]

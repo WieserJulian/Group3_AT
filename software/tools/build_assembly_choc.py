@@ -1,9 +1,9 @@
-"""Builds the Choc V1 assemblies versions/<n>/<name>.solidcraft from assembly/H3A_Assembly_mcp.solidcraft (the MX assembly).
+"""Builds the Choc V1 assemblies hardware/versions/<n>/<name>.solidcraft from hardware/assembly/H3A_Assembly_mcp.solidcraft (the MX assembly).
 Each variant swaps parts for their Choc versions, can drop or add parts, and places switches/keycaps on its key grid.
-A part's STEP must sit next to its design (same name, .step). Run from the project root: python tools/build_assembly_choc.py"""
+A part's STEP must sit next to its design (same name, .step). Run from the project root: python software/tools/build_assembly_choc.py"""
 import copy, hashlib, json, math, zipfile
-SRC = "assembly/H3A_Assembly_mcp.solidcraft"
-CAP_Z = 7.0  # keycap underside = Choc stem top (housing_top_z 4.0 + stem 3.0), see common/H3A_Switch_Choc.sc
+SRC = "hardware/assembly/H3A_Assembly_mcp.solidcraft"
+CAP_Z = 7.0  # keycap underside = Choc stem top (housing_top_z 4.0 + stem 3.0), see hardware/common/H3A_Switch_Choc.sc
 P, BIG = 19.05, 24.0
 I3 = [[1.0, 0.0, 0.0], [0.0, 1.0, 0.0], [0.0, 0.0, 1.0]]
 
@@ -15,7 +15,7 @@ GRID_5X4 = flat([(47.625 - 2 * BIG + c * BIG, -38.1 + 1.5 * BIG - r * BIG) for r
 
 # Split left-hand (version 5), the 29 H3A keys at 24 mm pitch: flat 5x4 index cluster (H3A columns 1-5) on the origin,
 # pinky wing (H3A column 0: Esc/Tab/Ctrl/Enter, 2x2) and thumb wing (H3A thumb row, 2x3 with 2u Space) tilted SPLIT_DEG
-# down to the sides about hinge lines x = +-SPLIT_XH on the plate top. Must match versions/5_split_left/H3A_SplitCase_L.sc.
+# down to the sides about hinge lines x = +-SPLIT_XH on the plate top. Must match hardware/versions/5_split_left/H3A_SplitCase_L.sc.
 SPLIT_DEG, SPLIT_XH, PLATE_TOP = 20.0, 68.0, 1.2
 def wing(side, pts):  # side +1 = thumb (+X), -1 = pinky (-X); pts = (s along the slope from the hinge, y)
     a = math.radians(SPLIT_DEG) * side; c, s_ = math.cos(a), math.sin(a)
@@ -32,7 +32,7 @@ SPLIT_2U = wing(1, [(34, -12)])                                               # 
 
 # Version 6, palm rest in the middle: pinky module (H3A columns 0-2) left of the rest, index module (columns 3-5)
 # right of it, thumb module (H3A thumb row) under the index module. All flat, each module is its own case.
-# Module centres must match versions/6_rest_thumb (case/guard outline 86 x 110, thumb 62 x 86, rest 50 x 196).
+# Module centres must match hardware/versions/6_rest_thumb (case/guard outline 86 x 110, thumb 62 x 86, rest 50 x 196).
 PINKY_C, INDEX_C, THUMB_C, REST_C = (-68, -12), (68, 0), (56, -98), (0, -43)
 def grid(c, cols, rows): return [(c[0] + (i - (cols - 1) / 2) * BIG, c[1] + ((rows - 1) / 2 - j) * BIG) for j in range(rows) for i in range(cols)]
 REST_1U = flat(grid(PINKY_C, 3, 4) + grid(INDEX_C, 3, 4) + grid((THUMB_C[0], THUMB_C[1] - 12), 2, 2))
@@ -42,11 +42,11 @@ REST_2U = flat([(THUMB_C[0], THUMB_C[1] + BIG)])                              # 
 PICO_AT = [(I3, (0.0, 27.0, -0.9))]
 REST_BOARD_AT = flat([(0, 18)])                                               # 40 x 68 board, screwed to the rest's posts
 
-C = "common/"
+C = "hardware/common/"
 BASE = {"H3A_Base": C + "H3A_Base_Choc.sc", "H3A_ConnectorLayer": C + "H3A_ConnectorLayer_Choc.sc",
         "H3A_SwitchPlate": C + "H3A_SwitchPlate_Choc.sc", "H3A_Switch": C + "H3A_Switch_Choc.sc",
         "H3A_Keycap_1u": C + "H3A_Keycap_1u_Choc.sc", "H3A_Keycap_2u": C + "H3A_Keycap_2u_Choc.sc"}
-V = "versions/"
+V = "hardware/versions/"
 ONE = flat([(0, 0)])
 VARIANTS = {  # name: (folder, part swaps, dropped components, added {component: (design, body, placements)}, 1u keys, 2u keys)
     "H3A_Choc_0_Base": ("0_base", BASE, (), {}, H3A_1U, H3A_2U),
@@ -123,7 +123,7 @@ def build(name, folder, swaps, drop, added, keys_1u, keys_2u):
         occ.append({"component": cid[comp], "grounded": True, "id": nid, "name": f"{comp}:{i}", "parent": 0, "transform": matrix(R, t, dz)}); nid += 1
     d["occurrences"], d["next_id"], d["name"] = occ, nid, name
     used = {f.get("step_blob") for f in d["features"]}
-    dst = f"versions/{folder}/{name}.solidcraft"
+    dst = f"hardware/versions/{folder}/{name}.solidcraft"
     with zipfile.ZipFile(dst, "w", zipfile.ZIP_DEFLATED) as z:
         for n in zin.namelist():
             if n == "document.json": z.writestr(n, json.dumps(d))

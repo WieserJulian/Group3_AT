@@ -1,16 +1,22 @@
 # Group3_AT – H3A one-handed keyboard prototype (SolidCraft v0.16.2)
 
+## Folders
+- hardware/  CAD (SolidCraft .sc/.solidcraft, STEP, STL): versions/, common/, parts/, assembly/, export/, print/, reference/
+- software/  QMK firmware source (h3a_qmk/) and Python generators (tools/)
+- bootable/  ready-to-flash firmware image (.uf2)
+- docs/      requirements, project summary, learnings, drawings, test videos (media/)
+
 ## Choc versions (current work)
-- versions/<n>_<idea>/  one folder per idea: assembly, its own parts (.sc + .step), iso picture, README
-- common/               Choc parts shared by all versions (base, plate, switch, PCB dummy, flat caps; keycaps/ = fit tests)
-- Rebuild: `python tools/build_assembly_choc.py`. Overview: docs/learnings/accessibility-layout-options.md
+- hardware/versions/<n>_<idea>/  one folder per idea: assembly, its own parts (.sc + .step), iso picture, README
+- hardware/common/               Choc parts shared by all versions (base, plate, switch, PCB dummy, flat caps; keycaps/ = fit tests)
+- Rebuild: `python software/tools/build_assembly_choc.py`. Overview: docs/learnings/accessibility-layout-options.md
 
 ## Layout (original Cherry MX model)
-- parts/      one design per part, each modelled in assembly coordinates
-- assembly/   H3A_Assembly.solidcraft – inserts all parts (62 occurrences)
-- reference/  Group3_01.solidcraft – first all-in-one model (switch layer broken, do not use)
-- tools/      Python generators + insert_test.solidcraft (template with one Insert Design per part)
-- export/     STL/STEP output for printing
+- hardware/parts/      one design per part, each modelled in assembly coordinates
+- hardware/assembly/   H3A_Assembly.solidcraft – inserts all parts (62 occurrences)
+- hardware/reference/  Group3_01.solidcraft – first all-in-one model (switch layer broken, do not use)
+- software/tools/      Python generators + insert_test.solidcraft (template with one Insert Design per part)
+- hardware/export/     STL/STEP output for printing
 
 ## Parts (Z = layer stack, mm)
 | File | Body | Z |
@@ -26,10 +32,10 @@
 Key centres: X = 0, 19.05 ... 95.25 / Y = 0 ... -57.15; thumb row Y = -76.2 at X 0, 19.05, 38.1, 66.675 (Space 2u), 95.25.
 
 ## Rebuild
-    cd tools
-    python3 build_parts.py ../parts      (base, plate, PCB, MCU only; switch, keycaps and pod are made in SolidCraft)
-    python3 build_assembly.py insert_test.solidcraft ../assembly/H3A_Assembly.solidcraft   (old, without pod)
-Current assembly: assembly/H3A_Assembly_mcp.solidcraft, built through the SolidCraft MCP server (insert parts, copy
-switch/keycap occurrences to the key centres); STEP in export/H3A_Assembly.step.
+    cd software/tools
+    python3 build_parts.py ../../hardware/parts      (base, plate, PCB, MCU only; switch, keycaps and pod are made in SolidCraft)
+    python3 build_assembly.py insert_test.solidcraft ../../hardware/assembly/H3A_Assembly.solidcraft   (old, without pod)
+Current assembly: hardware/assembly/H3A_Assembly_mcp.solidcraft, built through the SolidCraft MCP server (insert parts, copy
+switch/keycap occurrences to the key centres); STEP in hardware/export/H3A_Assembly.step.
 If a part changes, re-insert it in insert_test (ASSEMBLE > Insert Design) or open the assembly and
 check that the change appears: the assembly stores a STEP snapshot of each part plus a link to the file.

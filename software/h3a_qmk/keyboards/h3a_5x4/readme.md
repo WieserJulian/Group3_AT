@@ -1,7 +1,7 @@
 # H3A 5x4
 
 Option 2 of the H3A keyboard: 20 big keys (Choc V1, 24 mm spacing, 6 mm gaps) with a keyguard,
-for users with motor impairments. CAD: `versions/2_bigkeys_5x4/H3A_Choc_2_BigKeys5x4.solidcraft`.
+for users with motor impairments. CAD: `hardware/versions/2_bigkeys_5x4/H3A_Choc_2_BigKeys5x4.solidcraft`.
 JKU Linz, KV Assistive Technologies (573.003), Projekt 3 – Group 3.
 
 * Controller: Raspberry Pi Pico H (RP2040)

@@ -1,0 +1,183 @@
+# Project 3 – Personalized One-Handed Keyboard
+## Requirements & Task List (Group 3, WS 2026/27)
+
+**Scope:** Two separate, open-source, web-configurable prototypes:
+1. **Macro pad:** a separate small keyboard for shortcuts and macros
+2. **Custom two-hand keyboard:** a left-hand module for typing plus a right-thumb module
+
+**Timeline:** 30 Nov 2026 – 15 Jan 2027, 7 weeks. W4–W5 cover the Christmas break and are planned as light weeks.
+
+**Team:** Inf-1, Inf-2 (informatics) · Med-1, Med-2 (medical engineering)
+
+| Week | Dates |
+|---|---|
+| W1 | 30 Nov – 6 Dec |
+| W2 | 7 – 13 Dec |
+| W3 | 14 – 20 Dec |
+| W4 | 21 – 27 Dec (break) |
+| W5 | 28 Dec – 3 Jan (break) |
+| W6 | 4 – 10 Jan |
+| W7 | 11 – 15 Jan |
+
+---
+
+## 1. Inputs
+
+### Course brief (first meeting)
+- Analyze the physical capabilities and individual requirements of a real user.
+- Investigate existing one-handed keyboards and alternative input methods.
+- Explore ergonomic layouts, key sizes and mechanical assistance.
+- Design a personalized, 3D-printable keyboard prototype or input aid.
+- Build and evaluate a physical prototype. Full functionality is not required.
+
+### User analysis from the videos (to be confirmed with the user, see T1)
+
+| | Left hand | Right hand |
+|---|---|---|
+| **Can do** | Types with the **middle finger (main finger)** and the index finger; key combos with middle + index finger; operates the mouse, left-click with the index finger | Types with the **thumb**; key combos with the right thumb + left index finger |
+| **Limits** | Thumb, ring finger and pinky are never used; right-click on the mouse is hard | No finger except the thumb is used; can't operate the mouse (probably just unfamiliar); also reaches across to the left side of the keyboard (long way) |
+
+**General problems:**
+- The numpad goes unused. Everything right of Enter is unusable, and so are the F-keys.
+- The right hand is constantly bent at an angle, so using the mouse with it is probably hard.
+- Range of motion is small while the left hand is on the mouse.
+- Index and middle finger seem to swap on the lower keyboard rows, which looks unintentional in the video.
+- The other fingers seem to be used mainly for capital letters (Shift combos).
+
+### Repo status (export 8 Nov 2026)
+
+| Area | Status |
+|---|---|
+| Platform | Decided: RP2040 (Raspberry Pi Pico), Kailh Choc V1, wired USB-C |
+| Layout | H3A (Half-QWERTZ, frequency pairs) plus a 5×4 / one-finger variant; the evaluation so far is model-based only |
+| CAD | Versions V0–V6 in `hardware/versions/` |
+| Firmware | QMK `h3a` and `h3a_5x4` (keymaps `default`, `one_finger`) plus a UF2 build; no Vial; `mousekey: false` |
+| Missing | Macro pad, right-thumb module, web configurator, web flasher, LICENSE |
+
+---
+
+## 2. Requirements
+
+Priority: **M** = Must · **S** = Should · **C** = Could
+
+| ID | Requirement | Prio | Source |
+|---|---|---|---|
+| R1 | The keyboard is used with two hands: the left module is operated with **one finger** (middle finger, index finger as backup), the right module with the **right thumb** only. | M | Videos |
+| R2 | No function needs a simultaneous key press. Modifiers (Shift, Ctrl, Alt) work as one-shot toggles. | M | Videos (capitals and combos need two fingers) |
+| R3 | No key on the left module may require the left thumb, ring finger or pinky. | M | Videos |
+| R4 | The right-thumb module is compact and can be placed and tilted to suit the bent right hand. | M | Videos |
+| R5 | All keys are within short reach. There are no zones she can't use (no numpad, no F-row on the base layer); rarely used functions sit on a layer. | M | Videos |
+| R6 | Keyguards and large targets reduce accidental presses, including the unintended finger swaps. | S | Videos, V2/V4 |
+| R7 | The macro pad is a **separate device** with the user's most-used Office shortcuts as single keys. | M | Team decision |
+| R8 | Both devices are open source: CAD, firmware and documentation in a public repo with licenses. | M | Team decision |
+| R9 | Both devices can be configured through a web browser (remap keys and macros without reflashing). | S | Team decision (not required by the course) |
+| R10 | The firmware can be flashed through a web flasher or UF2 drag-and-drop. | S | Team decision |
+| R11 | An outside maker can rebuild both devices from the documentation. | M | Team decision |
+| R12 | The prototypes are evaluated with the real user. | M | Course brief |
+| R13 | Mouse functions (right-click, cursor) on the keyboard or macro pad. | C | Videos; optional, not in the current scope |
+
+---
+
+## 3. Tasks
+
+Status: <b>OPEN</b> open · <b>PARTIAL</b> partial · <b>DONE</b> done
+
+### Phase 1 – Analysis & Decisions (W1–W2)
+
+- [ ] **T1 – Confirm and complete the user analysis** · Med-1, Med-2 · W1 · <b>PARTIAL</b>
+    - Confirm the video findings with the user: main finger, thumb use, the finger swaps, whether she prefers the right thumb for modifiers.
+    - Measure reach, comfortable key force and the angle of the right hand.
+    - Collect and rank the Office shortcuts she uses most (input for T6 and T7).
+    - *Done when:* there is a confirmed user profile in `docs/user-analysis.md` and a ranked shortcut list.
+
+- [ ] **T2 – State of the art** · Med-2, Inf-2 · W1 · <b>OPEN</b>
+    - Compare existing one-handed keyboards, split and thumb keyboards, macro pads and alternative input methods on price, layout, configurability and openness.
+    - *Done when:* there is a comparison table with at least 8 products or projects and lessons learned.
+
+- [ ] **T3 – Repo cleanup, archive & licensing** · Inf-2 · W1 · <b>PARTIAL</b>
+    - Move designs that are no longer needed to `archive/`, each with a one-line reason:
+        - V0 base (uses the left thumb row)
+        - V1 keyguard (superseded by V4)
+        - V3 dished caps (move the keycap part to `hardware/common/` if it is reused)
+        - V5 split left (uses the pinky and thumb)
+        - V6 rest + thumb (uses the left pinky and thumb)
+        - Old Cherry MX parts (`hardware/parts/`, `hardware/assembly/`, `hardware/reference/`)
+    - Keep V2 and V4 as the base for the left module.
+    - Add a LICENSE (QMK is GPL-2.0, so the firmware must stay GPL-compatible; CERN-OHL or CC BY-SA for hardware).
+    - Remove `.idea/`, `__pycache__/` and `*.bak` via `.gitignore`.
+    - Restructure into `/hardware`, `/firmware`, `/web`, `/docs`.
+    - *Done when:* the repo is public, clean, licensed and has an updated README.
+
+- [ ] **T4 – Hardware platform for the macro pad** · Inf-1, Med-1 · W1 · <b>PARTIAL</b>
+    - The keyboard is already decided (RP2040 Pico, Choc V1).
+    - Decide the macro pad's MCU and switches. The same platform is recommended, so firmware, configurator and flasher are shared.
+    - Decide how the left and right-thumb modules connect: one MCU with a cable to the thumb module, or two MCUs (QMK split).
+    - *Done when:* there is a decision record with a BOM draft for both devices.
+
+- [ ] **T5 – Configurator approach: Vial vs. own** · Inf-1, Inf-2 · W1–W2 · <b>OPEN</b>
+    - Evaluate Vial (QMK fork with browser-based configuration) against your own web page.
+    - Criteria: effort, one-shot modifiers and layers, how easy it is to explain, maintenance.
+    - Build a small spike for both options.
+    - *Done when:* one approach is chosen with a written rationale.
+
+- [ ] **T6 – Layout & keymap spec (two-hand)** · Med-1, Inf-1 · W2 · <b>PARTIAL</b>
+    - **Left module:** letters and digits for one finger, based on the 5×4 / one-finger keymap (V2/V4) or H3A letter pairs.
+    - **Right-thumb module:** Space, Shift, Ctrl, Alt, Enter, Backspace, Mirror/layer. Decide the number of keys from T1 (estimate 4–6) [Med].
+    - **Macro pad:** key count and shortcut mapping from the T1 shortcut list.
+    - Cover layers, one-shot behaviour and where rare keys (Esc, Tab, F-keys) go.
+    - *Done when:* the keymap diagrams for both devices are approved by the user.
+
+### Phase 2 – Design & Build (W2–W5)
+
+- [ ] **T7 – CAD macro pad** · Med-2 · W2–W3 · <b>OPEN</b>
+    - Design a separate printable enclosure with keyguard, key spacing and tilt based on T1.
+    - Use parametric files so the key count can change.
+    - *Done when:* the STEP and STL files print and fit the switches.
+
+- [ ] **T8 – CAD two-hand keyboard** · Med-1, Med-2 · W2–W4 · <b>PARTIAL</b>
+    - **Left module:** adapt V2/V4 (keyguard, palm rest) to the T6 layout.
+    - **Right-thumb module:** new design with adjustable position and tilt for the bent right hand.
+    - Each part is its own file, plus one assembly per module.
+    - *Done when:* both modules print and assemble.
+
+- [ ] **T9 – Electronics & wiring** · Med-1, Inf-1 · W3 · <b>OPEN</b>
+    - Build the matrix wiring for both devices and the cable between the two keyboard modules (from T4), with minimal soldering.
+    - Document the wiring diagram and pin map.
+    - *Done when:* every key registers in a matrix test.
+
+- [ ] **T10 – Firmware (both devices)** · Inf-1 · W3–W4 · <b>PARTIAL</b>
+    - Add a new QMK keyboard definition for the two-hand layout and one for the macro pad, based on the existing `h3a_5x4`.
+    - Include one-shot modifiers, layers, macros, and Vial support if chosen in T5.
+    - *Done when:* both devices type correctly per the T6 spec.
+
+- [ ] **T11 – Web configurator** · Inf-2 · W3–W6 · <b>OPEN</b> · *Should*
+    - Implement your own page or integrate Vial, depending on T5.
+    - It must handle key remapping, macro editing and layer view, in a simple UI for non-technical users.
+    - *Done when:* a remap takes effect without reflashing.
+
+- [ ] **T12 – Web flasher** · Inf-2 · W5–W6 · <b>OPEN</b> · *Should*
+    - Flash firmware from the browser.
+    - The RP2040 UF2 drag-and-drop route is the fallback, since it needs no tool.
+    - Browser-side flashing (WebUSB) is not yet verified and must be tested.
+    - *Done when:* someone outside the team can flash using only the instructions.
+
+- [ ] **T13 – Print, assemble, iterate** · Med-2 · W4–W6 · <b>OPEN</b>
+    - Build at least 2 iterations per device and log the changes between versions.
+    - *Done when:* final prototypes are assembled and functional.
+
+### Phase 3 – Evaluation & Release (W6–W7)
+
+- [ ] **T14 – User evaluation** · Med-1, Med-2 · W6 · <b>OPEN</b>
+    - Write a test protocol with tasks for typing (incl. capital letters) and Office shortcuts.
+    - Measure comfort, fatigue, error rate and unintended presses, and use a questionnaire such as SUS or NASA-TLX.
+    - Compare against her current keyboard.
+    - *Done when:* there is an evaluation report with results and redesign suggestions.
+
+- [ ] **T15 – Documentation for makers** · all, led by Inf-2 · W6–W7 · <b>OPEN</b>
+    - Write a build guide (BOM, print settings, wiring, flashing, configuration) with photos and diagrams.
+    - Add a one-page "how it works" explainer and a short demo video.
+    - *Done when:* an outsider can rebuild both devices from the docs alone.
+
+### Backlog (optional, not scheduled)
+- **B1 – Mouse functions (R13):** right-click and mouse keys on the thumb module or macro pad (QMK `mousekey`).
+

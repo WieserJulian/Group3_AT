@@ -4,7 +4,7 @@ For a user with spasticity, **accidental presses on neighbouring keys** limit ty
 So we vary the physical board first. All variants use the same Choc parts, base, pod and wiring
 (see [choc-v1-stackup.md](choc-v1-stackup.md)).
 
-| Assembly (`versions/<n>/`) | What changes | Key numbers |
+| Assembly (`hardware/versions/<n>/`) | What changes | Key numbers |
 |---|---|---|
 | `H3A_Choc_0_Base` | Reference: H3A layout on Choc | 29 keys, 19.05 grid, caps 18 x 18 / 37.05 x 18 |
 | `H3A_Choc_1_Keyguard` | + keyguard on 4 posts at the M2 holes | 4 mm thick, Z 10–14 (1 mm above caps), 16 mm holes, 3 mm walls |
@@ -14,7 +14,7 @@ So we vary the physical board first. All variants use the same Choc parts, base,
 | `H3A_Choc_5_SplitLeft` | The 29 H3A keys split for one finger, left hand: index 5x4 flat, pinky 2x2 (left) and thumb 2x3 with 2u Space (right) on wings tilted 20° | case 264 x 140 x 31 mm, 24 mm pitch, 6 mm guards; H3A firmware |
 | `H3A_Choc_6_RestThumb` | Palm rest in the middle, no keys under it: pinky module 3x4 (H3A cols 0–2) left, index module 3x4 (cols 3–5) right, thumb module 2x3 under the index module; separate printed cases | rest 50 x 196 mm, everything flush at Z 16 (26 mm high); H3A firmware |
 
-Rebuild all: `python tools/build_assembly_choc.py` (or name one variant). Each part's STEP must sit next to its `.sc`;
+Rebuild all: `python software/tools/build_assembly_choc.py` (or name one variant). Each part's STEP must sit next to its `.sc`;
 re-export it after a change.
 
 ## Why these three
@@ -26,7 +26,7 @@ re-export it after a change.
   (see `docs/H3A_Project_Summary.md`). The cost: letters are no longer in QWERTZ positions.
 - **Dished caps:** guide the finger to the key centre without anything on top of the board. Weaker than a keyguard.
 
-## Option 2 firmware (`h3a_qmk/keyboards/h3a_5x4/`)
+## Option 2 firmware (`software/h3a_qmk/keyboards/h3a_5x4/`)
 
 - 4 x 5 matrix on the H3A pins without GP4 (row) and GP10 (column). Layers Base / Mirror / Num, all one-shot.
 - **Draft key assignment, not the optimised O8.** The O8 assignment is not in the repo. Rule used: most frequent
@@ -38,7 +38,7 @@ re-export it after a change.
 
 ## Option 4: one hand, one finger (`H3A_Choc_4_OneFinger5x4` + `h3a_5x4/keymaps/one_finger`)
 
-Same board as option 2, with a new one-piece **keyguard + palm rest** (`versions/4_one_finger/H3A_Keyguard_OneFinger_5x4_Choc.sc`).
+Same board as option 2, with a new one-piece **keyguard + palm rest** (`hardware/versions/4_one_finger/H3A_Keyguard_OneFinger_5x4_Choc.sc`).
 
 What the web search found (1 Nov 2026), and what the part does about it:
 - One-finger typists **steady the palm on the keyboard** ([IATP Makers case](https://makers.iltech.org/custom-left-handed-keyguard)):
