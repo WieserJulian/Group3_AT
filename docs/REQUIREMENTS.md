@@ -19,7 +19,9 @@ Everything (macro pad build files, keyboard concept and design, findings) is doc
 | W4 | 21 – 27 Dec (break) |
 | W5 | 28 Dec – 3 Jan (break) |
 | W6 | 4 – 10 Jan |
-| W7 | 11 – 15 Jan |
+| W7 | 11 – 15 Jan (**presentation Mon 11 Jan**) |
+
+**Final presentation:** Mon 11 Jan 2027, 09:00–12:30, room HF 9904 (Project Presentations). Slides, demo and macro pad must be ready by Sun 10 Jan.
 
 ---
 
@@ -157,34 +159,44 @@ Status: <b>OPEN</b> open · <b>PARTIAL</b> partial · <b>DONE</b> done
     - The existing `h3a` / `h3a_5x4` firmware stays in the repo as a starting point for the keyboard; no new keyboard firmware is written.
     - *Done when:* the macro pad sends the shortcuts per the T6 spec.
 
-- [ ] **T11 – Web configurator** · Inf-2 · W3–W6 · <b>OPEN</b> · *Should*
+- [ ] **T11 – Web configurator** · Inf-2 · W3–W5 · <b>OPEN</b> · *Should*
     - Implement your own page or integrate Vial, depending on T5.
     - It must handle key remapping, macro editing and layer view, in a simple UI for non-technical users.
     - *Done when:* a remap takes effect without reflashing.
 
-- [ ] **T12 – Web flasher** · Inf-2 · W5–W6 · <b>OPEN</b> · *Should*
+- [ ] **T12 – Web flasher** · Inf-2 · W5 · <b>OPEN</b> · *Should*
     - Flash firmware from the browser.
     - The RP2040 UF2 drag-and-drop route is the fallback, since it needs no tool.
     - Browser-side flashing (WebUSB) is not yet verified and must be tested.
     - *Done when:* someone outside the team can flash using only the instructions.
 
-- [ ] **T13 – Print, assemble, iterate (macro pad)** · Med-2 · W4–W6 · <b>OPEN</b>
+- [ ] **T13 – Print, assemble, iterate (macro pad)** · Med-2 · W3–W5 · <b>OPEN</b>
     - Build at least 2 iterations of the macro pad and log the changes between versions.
-    - *Done when:* the final macro pad is assembled and functional.
+    - Iteration 1 is printed and wired by the end of W3 (Sun 20 Dec), so it can be tried before the break.
+    - Iteration 2 is done during the break (W4–W5).
+    - *Done when:* the final macro pad is assembled and functional by Sun 3 Jan.
 
 ### Phase 3 – Evaluation & Release (W6–W7)
 
-- [ ] **T14 – User evaluation** · Med-1, Med-2 · W6 · <b>OPEN</b>
+- [ ] **T14 – User evaluation** · Med-1, Med-2 · W6, Mon 4 – Wed 6 Jan · <b>OPEN</b>
+    - Book the session with the user in W3, before the break.
     - **Macro pad:** write a test protocol with Office shortcut tasks. Measure comfort, fatigue, error rate and unintended presses, use a questionnaire such as SUS or NASA-TLX, and compare against her current keyboard.
     - **Keyboard concept:** review the layout and CAD renders with the user and collect feedback.
-    - *Done when:* there is an evaluation report with macro pad results, concept feedback and redesign suggestions.
+    - *Done when:* there is an evaluation report with macro pad results, concept feedback and redesign suggestions by Wed 6 Jan.
 
 - [ ] **T15 – Documentation & open-source release** · all, led by Inf-2 · W6–W7 · <b>OPEN</b>
     - **Macro pad:** build guide (BOM, print settings, wiring, flashing, configuration) with photos and diagrams.
     - **Keyboard:** concept document with user analysis, design rationale, layout, CAD files, BOM draft, planned wiring, open questions and next steps for a follow-up project.
     - Add a one-page "how it works" explainer and a short demo video.
     - Publish everything in the public repo under the T3 licenses.
+    - The docs draft is ready by Sun 10 Jan, for the presentation. Feedback from the presentation goes into the final release in W7 (Tue 12 – Fri 15 Jan).
     - *Done when:* an outsider can rebuild the macro pad from the docs alone, and a follow-up team can start building the keyboard from the concept docs.
+
+- [ ] **T16 – Final presentation** · all · W6, Thu 7 – Sun 10 Jan → **Mon 11 Jan, 09:00–12:30, HF 9904** · <b>OPEN</b>
+    - Slides: user analysis, requirements, macro pad build and evaluation results, keyboard concept and CAD renders, open-source release.
+    - Live demo of the macro pad (bring a spare USB-C cable and a laptop with the firmware flashed).
+    - Rehearse on Fri 8 Jan and assign speakers.
+    - *Done when:* the slides and a working demo are ready on Sun 10 Jan.
 
 ### Backlog (optional, not scheduled)
 - **B1 – Mouse functions (R13):** right-click and mouse keys on the thumb module or macro pad (QMK `mousekey`).
