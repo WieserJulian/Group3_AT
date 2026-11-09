@@ -1,9 +1,11 @@
 # Project 3 – Personalized One-Handed Keyboard
 ## Requirements & Task List (Group 3, WS 2026/27)
 
-**Scope:** Two separate, open-source, web-configurable prototypes:
-1. **Macro pad:** a separate small keyboard for shortcuts and macros
-2. **Custom two-hand keyboard:** a left-hand module for typing plus a right-thumb module
+**Scope:** Two separate, open-source devices with different depth:
+1. **Macro pad (built):** a separate small keyboard for shortcuts and macros. We design, build, flash and evaluate a working prototype.
+2. **Custom two-hand keyboard (concept & design only):** a left-hand module for typing plus a right-thumb module. We produce the concept, layout and CAD design, but do **not** build it in this project.
+
+Everything (macro pad build files, keyboard concept and design, findings) is documented and published open source so later projects can pick up the keyboard and build it.
 
 **Timeline:** 30 Nov 2026 – 15 Jan 2027, 7 weeks. W4–W5 cover the Christmas break and are planned as light weeks.
 
@@ -60,6 +62,8 @@
 
 Priority: **M** = Must · **S** = Should · **C** = Could
 
+R1–R6 apply to the two-hand keyboard **design**; they are verified on the CAD model and the concept review with the user, not on a built device.
+
 | ID | Requirement | Prio | Source |
 |---|---|---|---|
 | R1 | The keyboard is used with two hands: the left module is operated with **one finger** (middle finger, index finger as backup), the right module with the **right thumb** only. | M | Videos |
@@ -70,10 +74,11 @@ Priority: **M** = Must · **S** = Should · **C** = Could
 | R6 | Keyguards and large targets reduce accidental presses, including the unintended finger swaps. | S | Videos, V2/V4 |
 | R7 | The macro pad is a **separate device** with the user's most-used Office shortcuts as single keys. | M | Team decision |
 | R8 | Both devices are open source: CAD, firmware and documentation in a public repo with licenses. | M | Team decision |
-| R9 | Both devices can be configured through a web browser (remap keys and macros without reflashing). | S | Team decision (not required by the course) |
-| R10 | The firmware can be flashed through a web flasher or UF2 drag-and-drop. | S | Team decision |
-| R11 | An outside maker can rebuild both devices from the documentation. | M | Team decision |
-| R12 | The prototypes are evaluated with the real user. | M | Course brief |
+| R9 | The macro pad can be configured through a web browser (remap keys and macros without reflashing). | S | Team decision (not required by the course) |
+| R10 | The macro pad firmware can be flashed through a web flasher or UF2 drag-and-drop. | S | Team decision |
+| R11 | An outside maker can rebuild the macro pad from the documentation. | M | Team decision |
+| R12 | The macro pad is evaluated with the real user; the keyboard concept and design are reviewed with her. | M | Course brief |
+| R14 | The two-hand keyboard concept and design are documented well enough that a later project can build it without us (design rationale, CAD, layout, open questions, next steps). | M | Team decision |
 | R13 | Mouse functions (right-click, cursor) on the keyboard or macro pad. | C | Videos; optional, not in the current scope |
 
 ---
@@ -111,8 +116,8 @@ Status: <b>OPEN</b> open · <b>PARTIAL</b> partial · <b>DONE</b> done
 - [ ] **T4 – Hardware platform for the macro pad** · Inf-1, Med-1 · W1 · <b>PARTIAL</b>
     - The keyboard is already decided (RP2040 Pico, Choc V1).
     - Decide the macro pad's MCU and switches. The same platform is recommended, so firmware, configurator and flasher are shared.
-    - Decide how the left and right-thumb modules connect: one MCU with a cable to the thumb module, or two MCUs (QMK split).
-    - *Done when:* there is a decision record with a BOM draft for both devices.
+    - Decide how the left and right-thumb modules connect: one MCU with a cable to the thumb module, or two MCUs (QMK split). This is a design decision only; the keyboard is not built.
+    - *Done when:* there is a decision record with a BOM for the macro pad and a BOM draft for the keyboard.
 
 - [ ] **T5 – Configurator approach: Vial vs. own** · Inf-1, Inf-2 · W1–W2 · <b>OPEN</b>
     - Evaluate Vial (QMK fork with browser-based configuration) against your own web page.
@@ -134,21 +139,23 @@ Status: <b>OPEN</b> open · <b>PARTIAL</b> partial · <b>DONE</b> done
     - Use parametric files so the key count can change.
     - *Done when:* the STEP and STL files print and fit the switches.
 
-- [ ] **T8 – CAD two-hand keyboard** · Med-1, Med-2 · W2–W4 · <b>PARTIAL</b>
+- [ ] **T8 – Concept & CAD two-hand keyboard (no build)** · Med-1, Med-2 · W2–W4 · <b>PARTIAL</b>
     - **Left module:** adapt V2/V4 (keyguard, palm rest) to the T6 layout.
     - **Right-thumb module:** new design with adjustable position and tilt for the bent right hand.
     - Each part is its own file, plus one assembly per module.
-    - *Done when:* both modules print and assemble.
+    - Planned wiring and pin map (from T4) on paper only.
+    - *Done when:* the CAD assemblies and renders are complete, the design is reviewed with the user, and the files are exported (STEP/STL) ready for a later build.
 
-- [ ] **T9 – Electronics & wiring** · Med-1, Inf-1 · W3 · <b>OPEN</b>
-    - Build the matrix wiring for both devices and the cable between the two keyboard modules (from T4), with minimal soldering.
+- [ ] **T9 – Electronics & wiring (macro pad)** · Med-1, Inf-1 · W3 · <b>OPEN</b>
+    - Build the macro pad matrix wiring with minimal soldering.
     - Document the wiring diagram and pin map.
     - *Done when:* every key registers in a matrix test.
 
-- [ ] **T10 – Firmware (both devices)** · Inf-1 · W3–W4 · <b>PARTIAL</b>
-    - Add a new QMK keyboard definition for the two-hand layout and one for the macro pad, based on the existing `h3a_5x4`.
-    - Include one-shot modifiers, layers, macros, and Vial support if chosen in T5.
-    - *Done when:* both devices type correctly per the T6 spec.
+- [ ] **T10 – Firmware (macro pad)** · Inf-1 · W3–W4 · <b>PARTIAL</b>
+    - Add a new QMK keyboard definition for the macro pad, based on the existing `h3a_5x4`.
+    - Include layers, macros, and Vial support if chosen in T5.
+    - The existing `h3a` / `h3a_5x4` firmware stays in the repo as a starting point for the keyboard; no new keyboard firmware is written.
+    - *Done when:* the macro pad sends the shortcuts per the T6 spec.
 
 - [ ] **T11 – Web configurator** · Inf-2 · W3–W6 · <b>OPEN</b> · *Should*
     - Implement your own page or integrate Vial, depending on T5.
@@ -161,22 +168,23 @@ Status: <b>OPEN</b> open · <b>PARTIAL</b> partial · <b>DONE</b> done
     - Browser-side flashing (WebUSB) is not yet verified and must be tested.
     - *Done when:* someone outside the team can flash using only the instructions.
 
-- [ ] **T13 – Print, assemble, iterate** · Med-2 · W4–W6 · <b>OPEN</b>
-    - Build at least 2 iterations per device and log the changes between versions.
-    - *Done when:* final prototypes are assembled and functional.
+- [ ] **T13 – Print, assemble, iterate (macro pad)** · Med-2 · W4–W6 · <b>OPEN</b>
+    - Build at least 2 iterations of the macro pad and log the changes between versions.
+    - *Done when:* the final macro pad is assembled and functional.
 
 ### Phase 3 – Evaluation & Release (W6–W7)
 
 - [ ] **T14 – User evaluation** · Med-1, Med-2 · W6 · <b>OPEN</b>
-    - Write a test protocol with tasks for typing (incl. capital letters) and Office shortcuts.
-    - Measure comfort, fatigue, error rate and unintended presses, and use a questionnaire such as SUS or NASA-TLX.
-    - Compare against her current keyboard.
-    - *Done when:* there is an evaluation report with results and redesign suggestions.
+    - **Macro pad:** write a test protocol with Office shortcut tasks. Measure comfort, fatigue, error rate and unintended presses, use a questionnaire such as SUS or NASA-TLX, and compare against her current keyboard.
+    - **Keyboard concept:** review the layout and CAD renders with the user and collect feedback.
+    - *Done when:* there is an evaluation report with macro pad results, concept feedback and redesign suggestions.
 
-- [ ] **T15 – Documentation for makers** · all, led by Inf-2 · W6–W7 · <b>OPEN</b>
-    - Write a build guide (BOM, print settings, wiring, flashing, configuration) with photos and diagrams.
+- [ ] **T15 – Documentation & open-source release** · all, led by Inf-2 · W6–W7 · <b>OPEN</b>
+    - **Macro pad:** build guide (BOM, print settings, wiring, flashing, configuration) with photos and diagrams.
+    - **Keyboard:** concept document with user analysis, design rationale, layout, CAD files, BOM draft, planned wiring, open questions and next steps for a follow-up project.
     - Add a one-page "how it works" explainer and a short demo video.
-    - *Done when:* an outsider can rebuild both devices from the docs alone.
+    - Publish everything in the public repo under the T3 licenses.
+    - *Done when:* an outsider can rebuild the macro pad from the docs alone, and a follow-up team can start building the keyboard from the concept docs.
 
 ### Backlog (optional, not scheduled)
 - **B1 – Mouse functions (R13):** right-click and mouse keys on the thumb module or macro pad (QMK `mousekey`).
