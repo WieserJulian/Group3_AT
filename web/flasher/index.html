@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Keyboard Firmware Updater</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main>
+    <h1>Update your keyboard</h1>
+    <p class="lead">This page puts new firmware on a keyboard or pad that uses a Raspberry Pi Pico (RP2040).</p>
+
+    <p id="insecure" class="notice" hidden>
+      This page is not opened over a secure connection (https or localhost), so only the
+      <strong>download</strong> method works. See README.md for how to serve it.
+    </p>
+
+    <section aria-labelledby="s1">
+      <h2 id="s1"><span class="num">1</span> Choose the firmware</h2>
+      <div id="firmware-list" class="choices" role="radiogroup" aria-label="Firmware"></div>
+      <label class="drop" id="drop">
+        <input type="file" id="file-input" accept=".uf2">
+        <span>Or <u>pick your own .uf2 file</u> (you can also drop it here)</span>
+      </label>
+      <div id="file-status" class="status" role="status" aria-live="polite"></div>
+    </section>
+
+    <section aria-labelledby="s2">
+      <h2 id="s2"><span class="num">2</span> Get the keyboard ready</h2>
+      <ol class="steps">
+        <li>Unplug the keyboard's USB cable.</li>
+        <li>Press and <strong>hold</strong> the small <strong>BOOTSEL</strong> button on the Pico board.</li>
+        <li>While holding it, plug the USB cable back in.</li>
+        <li>Let go. A drive called <strong>RPI-RP2</strong> appears on your computer. Do not open any files on it.</li>
+      </ol>
+    </section>
+
+    <section aria-labelledby="s3">
+      <h2 id="s3"><span class="num">3</span> Install</h2>
+      <p id="route-hint" class="hint"></p>
+      <button id="flash-btn" class="primary" type="button" disabled>Install firmware</button>
+      <div id="route-steps" class="hint"></div>
+      <div id="progress-wrap" hidden>
+        <progress id="progress" max="1" value="0"></progress>
+        <span id="progress-label"></span>
+      </div>
+      <div id="flash-status" class="status" role="status" aria-live="polite"></div>
+
+      <details id="other-ways">
+        <summary>Other ways to install</summary>
+        <div id="other-routes" class="others"></div>
+      </details>
+    </section>
+
+    <footer>
+      <p>Detected on this browser: <span id="detected">checking…</span></p>
+    </footer>
+  </main>
+  <script src="uf2.js"></script>
+  <script src="picoboot.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

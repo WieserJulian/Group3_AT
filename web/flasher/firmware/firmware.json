@@ -1,0 +1,7 @@
+[
+  {
+    "file": "h3a_default.uf2",
+    "name": "H3A one-handed keyboard + thumb pad",
+    "description": "Default layout (QMK). Copied from bootable/h3a_default.uf2."
+  }
+]
