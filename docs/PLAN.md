@@ -22,6 +22,7 @@ document.
 | To order | About 25 Choc V1 switches, 60 diodes 1N4148, wire, M2 screws |
 | CAD | V0–V6 exist but none matches the new direction. Reused: `hardware/common/` (switch, cap, plate cutout), keyguard and palm rest idea from V2/V4 |
 | Firmware | QMK `h3a` and `h3a_5x4`; one-shot modifiers and Edit layer are written. Nothing has run on hardware |
+| Side project | Web flasher spike on branch `ccr-9649fee4-6nzxjp` (untested on hardware). Nice to have, outside the schedule; see backlog B4 |
 | Repo | No LICENSE; `.idea/`, `__pycache__/`, `*.bak` still tracked; duplicates in the repo root |
 
 # 2. How we got here

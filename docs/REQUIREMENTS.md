@@ -144,6 +144,7 @@ Priority: **M** = Must · **S** = Should · **C** = Could
 | R14 | The keyboard is evaluated with the real user and compared with her current keyboard. | M | Course brief |
 | R15 | A web-based configurator (e.g. Vial) for remapping without reflashing. | C | Team decision |
 | R16 | Mouse functions (right-click, cursor) on the keyboard. | C | Videos |
+| R17 | A web flasher installs the firmware from the browser. Side project; UF2 drag-and-drop (R12) stays the supported way. | C | Side project |
 
 ---
 
@@ -261,6 +262,9 @@ Status: **OPEN** · **PARTIAL** · **DONE**
 - **B1 – Web configurator (R15):** Vial or another browser-based tool for remapping without reflashing.
 - **B2 – Mouse functions (R16):** right-click and cursor keys through QMK `mousekey`.
 - **B3 – Custom PCB:** flexible or segmented PCB instead of hand-wiring, after the presentation.
+- **B4 – Web flasher (R17):** hobby side project, nice to have. A spike exists on the branch
+  `ccr-9649fee4-6nzxjp` under `web/flasher/` and is untested on hardware. It takes no time from T0–T15 and is not
+  needed for the presentation. Merge it into `master` once it has flashed a real Pico.
 
 ---
 
