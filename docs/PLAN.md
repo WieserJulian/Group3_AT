@@ -151,11 +151,10 @@ than the ones in hand.
 | `docs/REQUIREMENTS.md`, `Requirements_Group3_V3.pdf` | Current requirements, decisions and tasks (V3) |
 | `docs/PLAN.md`, `Plan_Group3.pdf` | This plan |
 | `docs/Requirements_Group3_V2.pdf` | V2 from the team (integrated keyboard, mirrored layout) |
-| `docs/Requirements_Group3.pdf` | V1 (macro pad plus two-hand keyboard) |
+| `docs/Requirements_Group3.pdf` | V1, revision of 9 Nov (macro pad built, two-hand keyboard as concept only) |
 | `docs/H3A_Project_Summary.md` | Earlier H3A layout study and Cherry MX stack; background only |
 | `docs/learnings/` | Choc V1 stack-up (still valid), layout options V0–V6 (background), SolidCraft workflow |
 
-Render the PDFs from `docs/`:
+Rendering:
 
-    pandoc REQUIREMENTS.md -o Requirements_Group3_V3.pdf --pdf-engine=xelatex -V mainfont="Cambria" -V monofont="Consolas"
-    pandoc PLAN.md -o Plan_Group3.pdf --pdf-engine=xelatex -V mainfont="Cambria" -V monofont="Consolas"
+    See docs/README.md for the pandoc commands.
