@@ -1,5 +1,9 @@
 # Layout options for a motor-impaired user (learnings, 31 Oct 2026)
 
+> **Update 16 Nov 2026:** none of these versions is the final design. The user wants normal QWERTZ positions, so the
+> project builds a full-QWERTZ board (see [../REQUIREMENTS.md](../REQUIREMENTS.md)). Still used from here: the 24 mm
+> grid, the keyguard and the palm rest.
+
 For a user with spasticity, **accidental presses on neighbouring keys** limit typing more than raw speed.
 So we vary the physical board first. All variants use the same Choc parts, base, pod and wiring
 (see [choc-v1-stackup.md](choc-v1-stackup.md)).

@@ -1,5 +1,9 @@
 # H3A One-Handed Keyboard – Project Summary
 
+> **Superseded (16 Nov 2026).** The user tried the printed H3A board and found the layout unfamiliar. The project
+> now builds a full-QWERTZ keyboard without Mirror; see [REQUIREMENTS.md](REQUIREMENTS.md) and [PLAN.md](PLAN.md).
+> This document is kept as background: the layout study, the movement model and the Cherry MX stack.
+
 **Course:** KV Assistive Technologies and Accessibility (573.003), JKU Linz, WS 2026/27
 **Project:** Projekt 3 – Personalized One-Handed Keyboard, Group 3
 **Status:** CAD prototype (SolidCraft v0.16.2), 20 Oct 2026

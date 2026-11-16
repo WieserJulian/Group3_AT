@@ -1,4 +1,16 @@
-# Group3_AT – H3A one-handed keyboard prototype (SolidCraft v0.16.2)
+# Group3_AT – Personalized one-handed keyboard (SolidCraft v0.16.2)
+
+## Status (16 Nov 2026)
+**Current direction (Requirements V3, awaiting team agreement):** one keyboard in one body with full QWERTZ, about
+50 keys at 24 mm target pitch, curved rows and a fixed right-thumb cluster. Raspberry Pi Pico (RP2040, micro-USB),
+Kailh Choc V1, QMK, hand-wired.
+
+- Requirements, decisions and tasks: [docs/REQUIREMENTS.md](docs/REQUIREMENTS.md) (PDF: `docs/Requirements_Group3_V3.pdf`)
+- Week-by-week plan, order list, next steps: [docs/PLAN.md](docs/PLAN.md) (PDF: `docs/Plan_Group3.pdf`)
+
+Everything below describes the earlier H3A designs (V0–V6, Half-QWERTZ with Mirror). They are background for V3;
+only `hardware/common/` and the one-shot/Edit-layer keymap code are reused. The V3 keyboard (CAD V7, new QMK
+definition) is not built yet.
 
 ## Folders
 - hardware/  CAD (SolidCraft .sc/.solidcraft, STEP, STL): versions/, common/, parts/, assembly/, export/, print/, reference/
