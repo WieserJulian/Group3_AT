@@ -1,7 +1,7 @@
 """Builds the Choc V1 assemblies hardware/versions/<n>/<name>.solidcraft from hardware/assembly/H3A_Assembly_mcp.solidcraft (the MX assembly).
 Each variant swaps parts for their Choc versions, can drop or add parts, and places switches/keycaps on its key grid.
 A part's STEP must sit next to its design (same name, .step). Run from the project root: python software/tools/build_assembly_choc.py"""
-import copy, hashlib, json, math, zipfile
+import copy, hashlib, json, math, os, zipfile
 SRC = "hardware/assembly/H3A_Assembly_mcp.solidcraft"
 CAP_Z = 7.0  # keycap underside = Choc stem top (housing_top_z 4.0 + stem 3.0), see hardware/common/H3A_Switch_Choc.sc
 P, BIG = 19.05, 24.0
@@ -42,13 +42,18 @@ REST_2U = flat([(THUMB_C[0], THUMB_C[1] + BIG)])                              # 
 PICO_AT = [(I3, (0.0, 27.0, -0.9))]
 REST_BOARD_AT = flat([(0, 18)])                                               # 40 x 68 board, screwed to the rest's posts
 
+# Version 7, macro pad (left hand): 5x3, rows 0-1 full, bottom row 2u Undo (centre switch between columns 0 and 1)
+# + 3 x 1u. Right column is free (KC_NO). Must match hardware/versions/7_macro_pad (case/guard outline 134 x 86).
+MACRO_1U = flat(grid((0, 0), 5, 3)[:10] + [(x, -BIG) for x in (0, BIG, 2 * BIG)])
+MACRO_2U = flat([(-1.5 * BIG, -BIG)])
+
 C = "hardware/common/"
 BASE = {"H3A_Base": C + "H3A_Base_Choc.sc", "H3A_ConnectorLayer": C + "H3A_ConnectorLayer_Choc.sc",
         "H3A_SwitchPlate": C + "H3A_SwitchPlate_Choc.sc", "H3A_Switch": C + "H3A_Switch_Choc.sc",
         "H3A_Keycap_1u": C + "H3A_Keycap_1u_Choc.sc", "H3A_Keycap_2u": C + "H3A_Keycap_2u_Choc.sc"}
 V = "hardware/versions/"
 ONE = flat([(0, 0)])
-VARIANTS = {  # name: (folder, part swaps, dropped components, added {component: (design, body, placements)}, 1u keys, 2u keys)
+VARIANTS = {  # name: (folder, part swaps, dropped components, added {component: (design, body, placements)}, 1u keys, 2u keys[, sub-assembly])
     "H3A_Choc_0_Base": ("0_base", BASE, (), {}, H3A_1U, H3A_2U),
     "H3A_Choc_1_Keyguard": ("1_keyguard", BASE, (), {"H3A_Keyguard": (V + "1_keyguard/H3A_Keyguard_Choc.sc", "Keyguard", ONE)},
                             H3A_1U, H3A_2U),
@@ -80,6 +85,11 @@ VARIANTS = {  # name: (folder, part swaps, dropped components, added {component:
                               "H3A_Pico": (C + "H3A_Pico_RP2040.sc", "Pico", PICO_AT),
                               "H3A_RestBoard": (V + "6_rest_thumb/H3A_RestBoard.sc", "RestBoard", REST_BOARD_AT)},
                              REST_1U, REST_2U),
+    "H3A_Choc_7_MacroPad": ("7_macro_pad", {**BASE, "H3A_Keycap_2u": V + "5_split_left/H3A_Keycap_2u_24_Choc.sc"},
+                            ("H3A_Base", "H3A_ConnectorLayer", "H3A_SwitchPlate", "H3A_ControllerPod", "H3A_MCU"),
+                            {"H3A_MacroCase": (V + "7_macro_pad/H3A_MacroCase_5x3.sc", "Case", ONE),
+                             "H3A_Keyguard_Macro": (V + "7_macro_pad/H3A_Keyguard_Macro_5x3.sc", "Keyguard", ONE)},
+                            MACRO_1U, MACRO_2U, "H3A_MacroPad"),
 }
 
 def matrix(R, t, dz=0.0):  # assembly transforms are row-vector: rows 0-2 = images of the axes, row 3 = translation
@@ -89,7 +99,7 @@ def step_of(part):
     data = open(part.replace(".sc", ".step"), "rb").read()
     return f"blobs/{hashlib.sha256(data).hexdigest()}.step", data
 
-def build(name, folder, swaps, drop, added, keys_1u, keys_2u):
+def build(name, folder, swaps, drop, added, keys_1u, keys_2u, sub=None):
     zin = zipfile.ZipFile(SRC); d = json.loads(zin.read("document.json")); blobs = {}
     for link in d["links"].values(): link["path"] = link["path"].replace("../parts/", "../../parts/")
     cid = {c["name"]: c["id"] for c in d["components"]}
@@ -102,7 +112,7 @@ def build(name, folder, swaps, drop, added, keys_1u, keys_2u):
         part = swaps.get(f["name"]) if f["type"] == "import" else None
         if not part: continue
         f["step_blob"], blobs[f["step_blob"]] = step_of(part)
-        f["file"] = part.split("/")[-1]; d["links"][str(f["component"])]["path"] = f"../../{part}"
+        f["file"] = part.split("/")[-1]; d["links"][str(f["component"])]["path"] = os.path.relpath(part, f"hardware/versions/{folder}")
     nid = d["next_id"]; new_occ = []
     for comp, (part, body, places) in added.items():  # new component = import feature + link, like the existing parts
         c, fid = nid, nid + 1; nid += 2
@@ -111,7 +121,7 @@ def build(name, folder, swaps, drop, added, keys_1u, keys_2u):
         d["features"].append({"body_names": [body], "component": c, "components": [{"bodies": [0], "name": comp, "transform": matrix(I3, (0, 0, 0))}],
                               "file": part.split("/")[-1], "id": fid, "name": comp, "step": "", "step_blob": blob,
                               "suppressed": False, "type": "import"})
-        d["links"][str(c)] = {"feature": fid, "path": f"../../{part}"}
+        d["links"][str(c)] = {"feature": fid, "path": os.path.relpath(part, f"hardware/versions/{folder}")}
         cid[comp] = c
         for i, (R, t) in enumerate(places, 1): new_occ.append((comp, i, R, t, 0.0))
     placed = {cid["H3A_Switch"], cid["H3A_Keycap_1u"], cid.get("H3A_Keycap_2u")}
@@ -121,6 +131,12 @@ def build(name, folder, swaps, drop, added, keys_1u, keys_2u):
     new_occ += [("H3A_Keycap_2u", i, R, t, CAP_Z) for i, (R, t) in enumerate(keys_2u, 1)]
     for comp, i, R, t, dz in new_occ:
         occ.append({"component": cid[comp], "grounded": True, "id": nid, "name": f"{comp}:{i}", "parent": 0, "transform": matrix(R, t, dz)}); nid += 1
+    if sub:  # everything goes into one sub-assembly component, placed once at the origin
+        s_id = nid; nid += 2
+        for c in d["components"]: c["parent"] = s_id
+        for o in occ: o["parent"] = s_id
+        d["components"].append({"id": s_id, "name": sub, "parent": 0})
+        occ.append({"component": s_id, "grounded": True, "id": s_id + 1, "name": f"{sub}:1", "parent": 0, "transform": matrix(I3, (0, 0, 0))})
     d["occurrences"], d["next_id"], d["name"] = occ, nid, name
     used = {f.get("step_blob") for f in d["features"]}
     dst = f"hardware/versions/{folder}/{name}.solidcraft"

@@ -21,7 +21,8 @@ definition) is not built yet.
 ## Choc versions (current work)
 - hardware/versions/<n>_<idea>/  one folder per idea: assembly, its own parts (.sc + .step), iso picture, README
 - hardware/common/               Choc parts shared by all versions (base, plate, switch, PCB dummy, flat caps; keycaps/ = fit tests)
-- Rebuild: `python software/tools/build_assembly_choc.py`. Overview: docs/learnings/accessibility-layout-options.md
+- Default version: hardware/versions/7_macro_pad/ (5x3 macro pad, one sub-assembly `H3A_MacroPad`)
+- Rebuild: `python software/tools/build_assembly_choc.py` (one version: add its name, e.g. `H3A_Choc_7_MacroPad`). Overview: docs/learnings/accessibility-layout-options.md
 
 ## Layout (original Cherry MX model)
 - hardware/parts/      one design per part, each modelled in assembly coordinates
