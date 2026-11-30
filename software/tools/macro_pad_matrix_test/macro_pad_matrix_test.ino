@@ -1,0 +1,87 @@
+// H3A macro pad v7 – wiring test for the Raspberry Pi Pico (Arduino IDE, "Raspberry Pi Pico/RP2040" core by
+// Earle Philhower). Open the Serial Monitor at 115200 baud. Pins and keys follow hardware/versions/7_macro_pad/README.md.
+//   - At start (and on 's'): checks for solder bridges (GPIO to GND, row to row, row to column...). Press NO key then.
+//   - Then press every key once: each press prints the key and whether the diode is right.
+//   - 'l' lists the keys not tested yet.
+const uint8_t ROWS[] = {16, 17, 18};       // R0 GP16, R1 GP17, R2 GP18
+const uint8_t COLS[] = {19, 20, 21, 22};   // C0 GP19 .. C3 GP22
+const char* NAMES[3][4] = {
+  {"Fett", "Kursiv", "Unterstr.", "Seitenumbr."},
+  {"Alles mark.", "Ausschn.", "Kopieren", "Einfuegen"},
+  {"Rueckgaengig", nullptr, "Wiederh.", "Speichern"}};   // R2/C1 has no key
+const uint8_t ALL[] = {16, 17, 18, 19, 20, 21, 22};
+
+uint8_t state[3][4];   // 0 up, 1 ok, 2 diode backwards, 3 diode shorted/missing
+bool seen[3][4];
+
+void allPullup() { for (uint8_t p : ALL) pinMode(p, INPUT_PULLUP); }
+
+// true if `in` reads LOW while `out` is driven LOW (everything else pulled up)
+bool conducts(uint8_t out, uint8_t in) {
+  allPullup();
+  pinMode(out, OUTPUT); digitalWrite(out, LOW);
+  delayMicroseconds(20);
+  bool low = digitalRead(in) == LOW;
+  pinMode(out, INPUT_PULLUP);
+  return low;
+}
+
+const char* pinName(uint8_t p) {
+  static char buf[12];
+  snprintf(buf, sizeof buf, "%s GP%u", p <= 18 ? (p == 16 ? "R0" : p == 17 ? "R1" : "R2")
+                                       : (p == 19 ? "C0" : p == 20 ? "C1" : p == 21 ? "C2" : "C3"), p);
+  return buf;
+}
+
+void shortTest() {
+  Serial.println("\n== Short test (do not press any key) ==");
+  int faults = 0;
+  allPullup(); delay(5);
+  for (uint8_t p : ALL)
+    if (digitalRead(p) == LOW) { Serial.printf("  FAIL %s reads LOW: shorted to GND (check pins 23/28)\n", pinName(p)); faults++; }
+  for (uint8_t a : ALL)
+    for (uint8_t b : ALL)
+      if (a < b && (conducts(a, b) || conducts(b, a))) {
+        Serial.printf("  FAIL %s <-> %s connected (solder bridge, or a key is held)\n", pinName(a), pinName(b)); faults++;
+      }
+  Serial.println(faults ? "== Fix the shorts above before going on ==" : "== No shorts. Now press every key once ==");
+}
+
+void listMissing() {
+  int n = 0;
+  Serial.print("Not tested yet:");
+  for (int r = 0; r < 3; r++) for (int c = 0; c < 4; c++)
+    if (NAMES[r][c] && !seen[r][c]) { Serial.printf(" [%s]", NAMES[r][c]); n++; }
+  Serial.println(n ? "" : " none - all 11 keys OK, ready to close the case.");
+}
+
+void setup() {
+  Serial.begin(115200);
+  for (uint32_t t = millis(); !Serial && millis() - t < 5000;) {}
+  delay(200);
+  Serial.println("H3A macro pad wiring test. Keys: s = short test, l = list untested keys");
+  shortTest();
+}
+
+void loop() {
+  if (Serial.available()) {
+    char ch = Serial.read();
+    if (ch == 's') shortTest();
+    if (ch == 'l') listMissing();
+  }
+  for (int r = 0; r < 3; r++)
+    for (int c = 0; c < 4; c++) {
+      bool fwd = conducts(ROWS[r], COLS[c]);   // COL2ROW: row LOW pulls column LOW through the diode
+      bool rev = conducts(COLS[c], ROWS[r]);   // should never conduct
+      uint8_t s = fwd && rev ? 3 : rev ? 2 : fwd ? 1 : 0;
+      if (s == state[r][c]) continue;
+      state[r][c] = s;
+      if (!s) continue;
+      const char* name = NAMES[r][c] ? NAMES[r][c] : "NO KEY HERE - wiring error";
+      const char* verdict[] = {"", "OK", "FAIL diode backwards (band must face the row wire)",
+                               "FAIL diode shorted or bridged"};
+      Serial.printf("R%d C%d  %-13s %s\n", r, c, name, verdict[s]);
+      if (s == 1 && NAMES[r][c] && !seen[r][c]) { seen[r][c] = true; listMissing(); }
+    }
+  delay(10);   // ponytail: no debounce, a bouncing switch may print twice – harmless for a test
+}
