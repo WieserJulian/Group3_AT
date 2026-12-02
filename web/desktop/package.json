@@ -1,0 +1,49 @@
+{
+  "name": "h3a-keyboard-setup",
+  "productName": "H3A Keyboard Setup",
+  "version": "0.1.0",
+  "description": "Configure the H3A macro pad keys and install its firmware (desktop build of web/flasher).",
+  "main": "main.js",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "check": "node smoke.check.js",
+    "dist": "electron-builder --win nsis portable"
+  },
+  "build": {
+    "appId": "at.jku.group3.h3a-setup",
+    "files": [
+      "main.js",
+      "package.json"
+    ],
+    "extraResources": [
+      {
+        "from": "../flasher",
+        "to": "flasher",
+        "filter": [
+          "**/*",
+          "!test/**",
+          "!README.md"
+        ]
+      },
+      {
+        "from": "../../bootable",
+        "to": "bootable"
+      }
+    ],
+    "directories": {
+      "output": "dist"
+    },
+    "nsis": {
+      "artifactName": "H3A-Keyboard-Setup-Installer-${version}.${ext}"
+    },
+    "portable": {
+      "artifactName": "H3A-Keyboard-Setup-Portable-${version}.${ext}"
+    }
+  },
+  "devDependencies": {
+    "electron": "^45.6.0",
+    "electron-builder": "^26.18.0",
+    "playwright": "1.65"
+  }
+}

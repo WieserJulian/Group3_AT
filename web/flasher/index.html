@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>H3A Keyboard Setup</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="top">
+    <div class="app top-inner">
+      <svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><rect x="3" y="5" width="26" height="22" rx="6"/><rect x="9" y="10" width="14" height="10" rx="3"/></svg>
+      <span class="brand">H3A Keyboard Setup</span>
+      <nav class="apptabs" aria-label="Sections">
+        <a href="#configure" id="tab-configure">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M7 10h.01M11 10h.01M15 10h.01M7 14h10"/></svg>
+          Configure keys</a>
+        <a href="#firmware" id="tab-firmware">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0-4-4m4 4 4-4M5 21h14"/></svg>
+          Update firmware</a>
+      </nav>
+      <span id="via-conn" class="pill">Not connected</span>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <p id="insecure" class="notice app" hidden>
+      This page is not opened over a secure connection (https or localhost), so changing keys does not work and only the
+      <strong>download</strong> method can install firmware. See README.md for how to serve it.
+    </p>
+
+    <!-- ===== Configure keys (Oryx-style editor, live over VIA) ===== -->
+    <section id="configure" class="app view" aria-labelledby="cfg-h" tabindex="-1">
+      <h1 id="cfg-h" class="sr-only">Configure the macro pad</h1>
+
+      <div id="via-welcome" class="card welcome">
+        <div class="mini-pad" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="w2"></i><i></i><i></i></div>
+        <div>
+          <h2>Change what your macro pad keys do</h2>
+          <ol class="flow">
+            <li><span class="dot" aria-hidden="true">1</span> Click a key</li>
+            <li><span class="dot" aria-hidden="true">2</span> Click what it should do</li>
+            <li><span class="dot" aria-hidden="true">3</span> Click "Apply to pad"</li>
+          </ol>
+          <p class="hint">Your changes stay here, also without the pad, until you click "Apply to pad". Save them under a name to use them again later. Applied changes stay on the pad after unplugging. Works in Chrome, Edge or the desktop app, no driver needed.</p>
+          <div class="tools">
+            <button id="via-connect" class="primary" type="button">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 7V3m6 4V3M7 7h10v5a5 5 0 0 1-10 0V7Zm5 10v4"/></svg>
+              Connect to the macro pad
+            </button>
+            <button id="via-offline" type="button">Edit without the pad</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="via-status" class="status toast" role="status" aria-live="polite"></div>
+
+      <div id="via-workspace" hidden>
+        <div class="toolbar configs">
+          <div class="tools">
+            <label class="field inline"><span>Saved configs</span> <select id="via-config"></select></label>
+            <button id="via-delete" type="button" class="ghost danger">Delete</button>
+          </div>
+          <div class="tools">
+            <label class="field inline"><span>Name</span> <input id="via-name" type="text" maxlength="60" autocomplete="off"></label>
+            <button id="via-save" type="button">Save config</button>
+          </div>
+          <div class="tools">
+            <button id="via-apply" type="button" class="primary">Apply to pad</button>
+          </div>
+        </div>
+        <div class="toolbar">
+          <div id="via-layers" class="seg" role="tablist" aria-label="Layers"></div>
+          <div class="tools">
+            <button id="via-export" type="button" class="ghost">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3m0 12-4-4m4 4 4-4M5 21h14"/></svg> Save layout file</button>
+            <label class="btn ghost" for="via-import">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0-12-4 4m4-4 4 4M5 21h14"/></svg> Load layout file</label>
+            <input id="via-import" class="sr-only" type="file" accept=".json,application/json">
+          </div>
+        </div>
+
+        <div id="via-pad" class="pad" role="group" aria-label="Macro pad keys. Arrow keys move, Enter selects."></div>
+        <p id="via-layer-hint" class="hint center"></p>
+
+        <div class="split">
+          <section class="card palette" aria-labelledby="pal-h">
+            <div class="card-head">
+              <h2 id="pal-h">What should the key do?</h2>
+            </div>
+            <div id="via-cats" class="seg wrap-seg" role="tablist" aria-label="Kinds of actions">
+              <button role="tab" type="button" data-cat="shortcuts">Word shortcuts</button>
+              <button role="tab" type="button" data-cat="keys">Letters &amp; digits</button>
+              <button role="tab" type="button" data-cat="combo">Key combination</button>
+              <button role="tab" type="button" data-cat="nav">Arrows &amp; F-keys</button>
+              <button role="tab" type="button" data-cat="media">Media</button>
+              <button role="tab" type="button" data-cat="layers">Layers</button>
+              <button role="tab" type="button" data-cat="macros">Macros</button>
+            </div>
+            <p id="via-cat-hint" class="hint"></p>
+            <div id="via-tiles" class="tiles" role="tabpanel" aria-labelledby="pal-h"></div>
+            <div id="via-combo" class="combo" role="tabpanel" aria-label="Key combination" hidden>
+              <div class="mods">
+                <label class="check"><input type="checkbox" id="via-ctrl"> Strg</label>
+                <label class="check"><input type="checkbox" id="via-shift"> Umschalt</label>
+                <label class="check"><input type="checkbox" id="via-alt"> Alt</label>
+                <label class="check"><input type="checkbox" id="via-gui"> Win</label>
+                <span class="plus" aria-hidden="true">+</span>
+                <label class="field inline"><span>Key</span> <select id="via-key"></select></label>
+              </div>
+              <button id="via-combo-save" class="primary" type="button">Use this combination</button>
+            </div>
+            <button id="via-macro-edit" type="button" class="ghost" hidden>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4Z"/></svg> Edit macros</button>
+          </section>
+
+          <aside class="card keypanel" aria-labelledby="sel-h">
+            <h2 id="sel-h">Selected key</h2>
+            <div id="via-sel-empty" class="hint">Click a key on the pad above.</div>
+            <div id="via-sel" hidden>
+              <div class="bigcap"><span id="via-sel-name"></span><small id="via-sel-combo"></small></div>
+              <p id="via-sel-where" class="hint"></p>
+              <div class="stack">
+                <button id="via-trns" type="button" class="ghost">Same as layer 1 (transparent)</button>
+                <button id="via-clear" type="button" class="ghost danger">Make the key do nothing</button>
+              </div>
+            </div>
+            <details class="more">
+              <summary>Put the pad into update mode</summary>
+              <p class="hint">Restarts the pad so new firmware can be installed (the same as holding BOOTSEL). Then continue with "Update firmware".</p>
+              <button id="via-boot" type="button" disabled>Restart into update mode</button>
+            </details>
+          </aside>
+        </div>
+      </div>
+
+      <dialog id="via-macro-dialog" aria-labelledby="mac-h">
+        <form method="dialog" class="dialog-body">
+          <h2 id="mac-h">Edit macros</h2>
+          <p class="hint">A macro presses several keys one after the other. Put it on a key with the "Macros" tab.</p>
+          <label class="field"><span>Macro</span> <select id="mac-which"></select></label>
+          <ol id="mac-steps" class="mac-steps" aria-label="Steps"></ol>
+          <fieldset class="field">
+            <legend>Add a step</legend>
+            <div class="mods">
+              <label class="check"><input type="checkbox" id="mac-ctrl"> Strg</label>
+              <label class="check"><input type="checkbox" id="mac-shift"> Umschalt</label>
+              <label class="check"><input type="checkbox" id="mac-alt"> Alt</label>
+              <span class="plus" aria-hidden="true">+</span>
+              <label class="field inline"><span>Key</span> <select id="mac-key"></select></label>
+              <button id="mac-add-key" type="button">Add key</button>
+            </div>
+            <div class="mods">
+              <label class="field inline"><span>Wait</span> <input id="mac-ms" type="number" min="10" max="9999" step="10" value="100" inputmode="numeric"> ms</label>
+              <button id="mac-add-wait" type="button">Add pause</button>
+            </div>
+          </fieldset>
+          <p id="mac-size" class="hint"></p>
+          <div id="mac-err" class="status err" role="alert"></div>
+          <div class="actions">
+            <button id="mac-save" class="primary" type="button">Use these macros</button>
+            <button value="cancel" type="submit">Cancel</button>
+          </div>
+        </form>
+      </dialog>
+    </section>
+
+    <!-- ===== Flash firmware ===== -->
+    <div class="wrap view" id="firmware-view">
+    <section id="firmware" class="card" aria-labelledby="fw-h" tabindex="-1">
+      <h2 id="fw-h">Update the firmware</h2>
+
+      <div class="step">
+        <h3 id="s1"><span class="num" aria-hidden="true">1</span> Choose the firmware</h3>
+        <div id="firmware-list" class="choices" role="radiogroup" aria-labelledby="s1"></div>
+        <label class="drop" id="drop">
+          <input type="file" id="file-input" accept=".uf2">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4m0 0-4 4m4-4 4 4M5 20h14"/></svg>
+          <span>Or <u>pick your own .uf2 file</u> (you can also drop it here)</span>
+        </label>
+        <div id="file-status" class="status" role="status" aria-live="polite"></div>
+      </div>
+
+      <div class="step">
+        <h3 id="s2"><span class="num" aria-hidden="true">2</span> Get the keyboard ready</h3>
+        <ol class="steps">
+          <li>Unplug the keyboard's USB cable.</li>
+          <li>Press and <strong>hold</strong> the small <strong>BOOTSEL</strong> button on the Pico board.
+            On the macro pad you can hold the <strong>Fett</strong> key instead, or use "Restart into update mode" on the Configure keys tab.</li>
+          <li>While holding it, plug the USB cable back in, then let go.</li>
+          <li>A drive called <strong>RPI-RP2</strong> appears on your computer. Do not open any files on it.</li>
+        </ol>
+      </div>
+
+      <div class="step">
+        <h3 id="s3"><span class="num" aria-hidden="true">3</span> Install</h3>
+        <p id="route-hint" class="hint"></p>
+        <button id="flash-btn" class="primary" type="button" disabled>Install firmware</button>
+        <div id="route-steps" class="hint"></div>
+        <div id="progress-wrap" hidden>
+          <progress id="progress" max="1" value="0" aria-labelledby="progress-label"></progress>
+          <span id="progress-label"></span>
+        </div>
+        <div id="flash-status" class="status" role="status" aria-live="polite"></div>
+
+        <details id="other-ways" class="more">
+          <summary>Other ways to install</summary>
+          <div id="other-routes" class="others"></div>
+        </details>
+      </div>
+    </section>
+
+    <footer>
+      <p>Detected on this browser: <span id="detected">checking…</span></p>
+    </footer>
+    </div>
+  </main>
+  <script src="uf2.js"></script>
+  <script src="picoboot.js"></script>
+  <script src="via.js"></script>
+  <script src="configs.js"></script>
+  <script src="flasher.js"></script>
+  <script src="configurator.js"></script>
+</body>
+</html>

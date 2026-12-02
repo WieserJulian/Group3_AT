@@ -7,11 +7,11 @@ A separate shortcut pad beside the main keyboard. 14 keys, no modifiers; the rig
     | Rückgängig (2u)       | Wiederh.  | Speichern   | frei |   Sicherheit (orange)
 
 24 mm pitch, 18 x 18 caps (Rückgängig 42 x 18, one centre switch at x −36, no stabilizer), 6 mm keyguard with
-1 mm lead-in chamfer, guard top at Z 16 (26 mm above the table). Pad centre = origin; key centres x 0/±24/±48, y 0/±24.
+1 mm lead-in chamfer, guard top at Z 16 (28 mm above the table with the foil PCB, z_bot −12). Pad centre = origin; key centres x 0/±24/±48, y 0/±24.
 
 ## Parts
 
-- `H3A_MacroCase_5x3` – 134 x 86 x 11.2 mm, open bottom, 2.4 walls, top = switch plate (1.2 mm under the keys,
+- `H3A_MacroCase_5x3` – 134 x 86 x 13.2 mm (z_bot −12 for the foil PCB), open bottom, 2.4 walls, top = switch plate (1.2 mm under the keys,
   13.8 cutouts, 2u cutout centred at x −36), D1.8 guard pilots, 12 x 4 cable notch in the back wall. Parameters
   `cols`, `rows`, `pitch`, `z_bot`; the bottom-row cuts follow `cols`.
 - `H3A_Keyguard_Macro_5x3` – 134 x 86 x 6, 4 posts with M2 holes on the case pilots. The chamfer picks are for 5x3 only.
@@ -27,17 +27,20 @@ Pico **without headers**, glued flat under the free right column with the **comp
 switches stay out. USB exits through the `cable_notch` (12 x 8.7 mm at x 42…54, moved over the Pico).
 
 Matrix 3 rows x 4 cols, 11 keys, 1N4148 per key, COL2ROW (diode band → row wire). Only the Pico's inner pin row
-(towards the keys) is used, pins 21–29:
+(towards the keys) is used, pins 21–32. **Same pin map as the foil PCB below**, so one firmware
+(`h3a_macro`) and one test sketch work for both builds:
 
 | Signal | GPIO | Pico pin | Keys |
 |--------|------|----------|------|
-| R0 | GP16 | 21 | Fett, Kursiv, Unterstr., Seitenumbr. |
-| R1 | GP17 | 22 | Alles mark., Ausschn., Kopieren, Einfügen |
-| R2 | GP18 | 24 | Rückgängig, Wiederh., Speichern |
-| C0 | GP19 | 25 | x −48 + Rückgängig (x −36) |
-| C1 | GP20 | 26 | x −24 (no row-2 key) |
-| C2 | GP21 | 27 | x 0 |
-| C3 | GP22 | 29 | x +24 |
+| R0 | GP22 | 29 | Fett, Kursiv, Unterstr., Seitenumbr. |
+| R1 | GP18 | 24 | Alles mark., Ausschn., Kopieren, Einfügen |
+| R2 | GP16 | 21 | Rückgängig, Wiederh., Speichern |
+| C0 | GP27 | 32 | x −48 + Rückgängig (x −36) |
+| C1 | GP19 | 25 | x −24 (no row-2 key) |
+| C2 | GP26 | 31 | x 0 |
+| C3 | GP21 | 27 | x +24 |
+
+GND sits between them (pins 23, 28, 33): no solder blob may touch those.
 
 Bottom view (case upside down, keys on the table, **back wall / USB away from you** – X is mirrored here):
 
@@ -46,13 +49,13 @@ Bottom view (case upside down, keys on the table, **back wall / USB away from yo
     │  │ PICO │                                                                     │
     │  │ USB↑ │    C3(x+24)      C2(x0)        C1(x−24)      C0(x−48)               │
     │  │      │      │             │             │             │                    │
-    │  │   29●├─C3   [Seitenumbr]─D─[Unterstr.]─D─[Kursiv]───D─[Fett]────── R0      │
-    │  │   27●├─C2     │             │             │             │                    │
-    │  │   26●├─C1   [Einfügen]──D─[Kopieren]──D─[Ausschn.]──D─[Alles mark]── R1    │
-    │  │   25●├─C0     │             │             │             │                    │
-    │  │   24●├─R2   [Speichern]─D─[Wiederh.]──D─  (none)    ──[Rückgängig 2u]─ R2  │
-    │  │   22●├─R1                                               ↑ C0 jogs to x−36  │
-    │  │   21●├─R0                                                                  │
+    │  │   32●├─C0   [Seitenumbr]─D─[Unterstr.]─D─[Kursiv]───D─[Fett]────── R0      │
+    │  │   31●├─C2     │             │             │             │                    │
+    │  │   29●├─R0   [Einfügen]──D─[Kopieren]──D─[Ausschn.]──D─[Alles mark]── R1    │
+    │  │   27●├─C3     │             │             │             │                    │
+    │  │   25●├─C1   [Speichern]─D─[Wiederh.]──D─  (none)    ──[Rückgängig 2u]─ R2  │
+    │  │   24●├─R1                                               ↑ C0 jogs to x−36  │
+    │  │   21●├─R2       (pins 23, 28, 33 = GND, leave free)                          │
     │  └──────┘                                                                     │
     front ────────────────────────────────────────────────────────────────────────────┘
 
@@ -62,13 +65,60 @@ row/column to the Pico pad; (4) flash and test each row before the next (PLAN st
 Z −6 clear of the switch bodies: 8.7 mm cavity minus ~5 mm Choc housing + pins leaves ~3.7 mm.
 
 **3D wiring layout:** `H3A_MacroPad_Wiring_5x3.sc` (case at 30 % opacity + Pico, 7 pads, 11 diodes, wires as
-coloured bodies; regenerate with `gen_wiring_layout.py`). Rows red/orange/yellow (bare bus at Z −6.5, leads at Z −8.7),
+coloured bodies; regenerate with `tools/gen_wiring_layout.py`). Rows red/orange/yellow (bare bus at Z −6.5, leads at Z −8.7),
 columns blue/cyan/purple/pink (insulated, Z −7.5). Choc pin 1 (column) at key +(0, 5.9), pin 2 (diode) at +(5, 3.8);
 diode band towards the row bus. Columns drop under the bottom row (y −34…−38) and rise in lanes x 34.2–36.9 to the
-Pico; rows run in lanes x 31.5–33.3. Row leads cross the column leads near the Pico (fine with insulated wire,
-28–30 AWG). Check the switch pin positions against a real switch before soldering.
+Pico; rows run in lanes x 31.5–33.3. Row and column leads cross each other near the Pico (fine with insulated wire,
+28–30 AWG; the row leads from the bus to the Pico must be insulated too). Check the switch pin positions against a real switch before soldering.
 
-Firmware: new keyboard definition `h3a_macro` with rows `GP16–GP18`, cols `GP19–GP22`, `diode_direction: COL2ROW`.
+Firmware: `software/h3a_qmk/keyboards/h3a_macro` (keymap `via`), rows `GP22, GP18, GP16`, cols `GP27, GP19, GP26, GP21`,
+`diode_direction: COL2ROW` – the same for hand wiring and foil PCB.
+
+## Foil PCB (no soldering, alternative to the hand wiring)
+
+Three printed layers fill the cavity under the plate. Aluminium foil strips, laid by hand in 0.2 mm channels, are
+the traces. Generated by `tools/gen_foil_pcb.py` (it asserts ≥ 0.6 mm between nets and no foil on a foreign pin hole;
+the tightest gap is 1.0 mm, R1/R2 at the Pico). Model `H3A_FoilPCB_5x3.step`, prints `print/H3A_FoilPCB_L*.stl`
+(each lies on its bottom face, channels up). The case is 2 mm deeper for it: `z_bot` −10 → **−12**.
+
+| Layer | Z | Foil on top | What goes through |
+|-------|---|-------------|-------------------|
+| L1 columns (121.6 x 73.6 x 2.0, sits in the plate's clip pocket) | −3.0 … −1.0 | **F1**: C0–C3 + one pad per key (switch pin 2 + diode anode) | switch pins and posts, diode anode leads, 40 Pico pins |
+| L2 rows (128.8 x 80.8 x 2.2) | −5.2 … −3.0 | **F2**: R0–R2 | switch pin/post ends, 11 diode slots (2.2 x 6.3), 40 Pico pins |
+| L3 base (128.8 x 80.8 x 6.8) | −12 … −5.2 | – | Pico cut-out (21.6 x 51) |
+
+**Pico H** (factory headers), **component side down**, header plastic against the underside of L2, pins pointing up through
+L2 and L1. **Trim all header pins to 4.7 mm** above the plastic (tips at Z −0.5, under the plate), and pins **1 and 40
+to 3.5 mm** (they sit under the plate rim, outside L1). A pin connects to whichever layer has foil at its hole:
+
+| Signal | GPIO | Pico pin | Layer |
+|--------|------|----------|-------|
+| R0 | GP22 | 29 | F2 |
+| R1 | GP18 | 24 | F2 |
+| R2 | GP16 | 21 | F2 |
+| C0 | GP27 | 32 | F1 |
+| C1 | GP19 | 25 | F1 |
+| C2 | GP26 | 31 | F1 |
+| C3 | GP21 | 27 | F1 |
+
+This is the same pin map as the hand wiring above (the planar foil layout forced it, because foil can't cross on one
+layer, and the hand wiring was changed to match). Firmware and test sketch: `ROWS = {22, 18, 16}`, `COLS = {27, 19, 26, 21}`, `COL2ROW`.
+Switch pins follow `H3A_Switch_Choc` (col pin at key +(0, −5.9), diode pin at +(−5, −3.8)). The 3D wiring layout
+above has them turned 180°, so check one real switch against the L1 holes before laying foil.
+
+Assembly, bottom up:
+1. L2 on the table, channels up. Lay **F2** row strips (≈1.5 mm wide). Each strip ends on its Pico pin hole.
+2. Diodes into the slots, **band towards the row strip**. Bend the cathode lead up and fold it flat onto the row foil.
+   Bend the anode lead straight up.
+3. L1 on top, threading the anode leads through the small holes next to each pad. Lay **F1** (columns, pin-1 stubs, and
+   one pad per key). Fold each anode lead flat onto its pad.
+4. Push the Pico H pins up from below through L2 and L1. The pins pierce F1/F2. Keep foil off every unused pin
+   (GND 23/28/33!).
+5. Meter check: each pad → row strip shows ~0.6 V in diode mode, and no column/row/GND pair conducts.
+6. Stack into the case (switches already clipped in): their pins pierce F1. L3 goes in last, flush with the case bottom.
+7. Turn the pad over and drive **4 x M2 x 12 self-tapping screws** from the top through the plate holes at (−58, ±30),
+   (58.5, −30) and (58.5, −14). They pass L1 (1 mm spacer rings up to the plate) and L2 and bite 5.6 mm into
+   D1.7 pilots in L3. They hold the stack in and press every pin into its foil. Snug only. Run the wiring test.
 
 ## Firmware
 

@@ -15,7 +15,7 @@ definition) is not built yet.
 ## Folders
 - hardware/  CAD (SolidCraft .sc/.solidcraft, STEP, STL): versions/, common/, parts/, assembly/, export/, print/, reference/
 - software/  QMK firmware source (h3a_qmk/) and Python generators (tools/)
-- bootable/  ready-to-flash firmware image (.uf2)
+- bootable/  every ready-to-flash firmware image (.uf2) + firmware.json (the list the web flasher shows)
 - docs/      requirements, project summary, learnings, drawings, test videos (media/)
 
 ## Choc versions (current work)

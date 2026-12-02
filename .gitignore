@@ -1,2 +1,8 @@
 # SolidCraft lock files (written while a design is open in the app)
 .~*.lock
+
+# Backups and caches
+*.bak
+__pycache__/
+node_modules/
+web/desktop/dist/

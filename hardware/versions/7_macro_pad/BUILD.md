@@ -4,11 +4,12 @@
 
 | # | File | Qty | Orientation | Settings (PLA) |
 |---|------|-----|-------------|----------------|
-| 0 | `choc_v1_cap_fit_0.00 … 0.20.stl` | 1 each | top on the bed, legs up | 0.12 mm layers, 100 % infill |
-| 1 | `H3A_MacroCase_5x3.stl` (134 x 86 x 11.2) | 1 | **plate on the bed**, open bottom up – no supports | 0.2 mm, 3 walls, 20 % infill |
+| 0 | `../../common/keycaps/choc_v1_cap_fit_0.00 … 0.20.stl` | 1 each | top on the bed, legs up | 0.12 mm layers, 100 % infill |
+| 1 | `H3A_MacroCase_5x3.stl` (134 x 86 x 13.2) | 1 | **plate on the bed**, open bottom up – no supports | 0.2 mm, 3 walls, 20 % infill |
 | 2 | `H3A_Keyguard_Macro_5x3.stl` (134 x 86 x 14.8) | 1 | **guard top on the bed**, posts up – no supports | 0.2 mm, 3 walls, 20 % infill |
 | 3 | `H3A_Keycap_1u_Choc.stl` (18 x 18) | 10 (+3 blanks for the free column) | top on the bed, legs up | 0.12 mm, 100 % infill |
 | 4 | `H3A_Keycap_2u_24_Choc.stl` (42 x 18, Rückgängig) | 1 | top on the bed, legs up | 0.12 mm, 100 % infill |
+| 5 | `H3A_FoilPCB_L1_columns.stl`, `_L2_rows.stl`, `_L3_base.stl` | 1 each | bottom on the bed, foil channels up | 0.2 mm (0.12 for L1/L2 if the 0.2 mm channels come out faint) – see README "Foil PCB" |
 
 Print order: **0 first.** Try each fit cap on a real switch (value engraved under the cap). If 0.10 is not the best,
 change `fit_clear` in `hardware/common/H3A_Keycap_1u_Choc.sc` and `5_split_left/H3A_Keycap_2u_24_Choc.sc` and
@@ -24,13 +25,15 @@ Watch for elephant foot on 1 and 2 (bed face = the visible top) – it makes the
 | 1N4148 diodes, through-hole **DO-35 glass** (not SMD 1N4148W / LL4148) | 11 | pack of 50/100; black band = cathode, points to the row wire |
 | Insulated wire 28–30 AWG (wire-wrap / Kynar) | ~2 m | columns and the 7 leads to the Pico |
 | M2 x 18 screws (self-tapping into the D1.8 pilots) | 4 | through the guard (14.8) into the case (3.2 bite) |
+| M2 x 12 screws (self-tapping) | 4 | foil PCB only: through the plate into L3, holds the stack in |
+| Raspberry Pi Pico **H** (factory headers) | 1 | foil PCB only, instead of the header-less Pico |
 | Micro-USB cable, double-sided tape or hot glue, solder, Kapton tape | | |
 
 ## 3. Wiring order
 
 Follow the 3D layout `H3A_MacroPad_Wiring_5x3.sc` (look at it from below) and the pin table in `README.md`.
 
-1. **Test the Pico alone** (before any soldering): flash the test sketch (section 4), touch GP16 to GP19 with a
+1. **Test the Pico alone** (before any soldering): flash the test sketch (section 4), touch GP22 (pin 29) to GP27 (pin 32) with a
    wire → `Fett OK` must appear. This proves the toolchain.
 2. Clip the 11 switches into the case (plate face down on the table, pins up).
 3. **Diodes**, one row at a time: anode leg on switch pin 2, band (cathode) towards the row wire, cathode legs bent
@@ -57,7 +60,7 @@ What it checks:
 
 | Output | Meaning | Fix |
 |--------|---------|-----|
-| `FAIL R1 GP17 reads LOW: shorted to GND` | solder bridge to pin 23/28 or the GND plane | reflow that pad |
+| `FAIL R1 GP18 reads LOW: shorted to GND` | solder bridge to pin 23/28/33 or the GND plane | reflow that pad |
 | `FAIL R0 <-> R1 connected` | two wires touch / bridge (or a key was held) | find the bare spot |
 | `R0 C2  Unterstr.  OK` | key, diode and both wires good | – |
 | `FAIL diode backwards` | diode in the wrong way round | turn it: band to the row |
@@ -70,8 +73,39 @@ Press each key once (one at a time). After every new key it lists what is still 
 
 ## 5. Before closing the case
 
+- **Install QMK first (section 6)** and check all 11 keys in Word: BOOTSEL is hard to reach once the Pico is glued.
 - Run `s` again after the Pico is glued down and the wires are pressed flat – gluing often makes a new short.
 - Kapton over the Pico pads and the bare row buses where they cross column wires.
-- Nothing below Z −10 (the table): lay the pad on the table, it must not rock.
-- Then the real firmware: QMK `h3a_macro` (rows GP16–18, cols GP19–22, `COL2ROW`) – not written yet.
+- Nothing below Z −12 (the table): lay the pad on the table, it must not rock.
 - Caps on, guard on with 4 x M2 x 18, check that no cap touches the guard.
+
+## 6. Get the Pico ready: install the QMK firmware
+
+The test sketch only checks the wiring. The real firmware is QMK `h3a_macro`, keymap `via` (`h3a_macro_via.uf2`, rows
+GP22/18/16, cols GP27/19/26/21, `COL2ROW`; the same for hand wiring and foil PCB). Install it with `web/flasher`;
+afterwards keys are changed there without installing again.
+
+**Update mode** (a drive called `RPI-RP2` appears):
+
+| When | How |
+|---|---|
+| First time (new Pico, or the test sketch is on it) | Unplug USB, hold **BOOTSEL** on the Pico, plug in, let go |
+| QMK is already on it | Hold **Fett** (top left) while plugging in, or **Restart into update mode** on the web page |
+| Nothing works / Pico glued | Take the guard off and reach BOOTSEL (double-tap reset needs a button on RUN – not fitted) |
+
+**Install:**
+
+1. Open the page in Chrome or Edge: the hosted link, or `cd web/flasher && node test/serve.js 8000`, then
+   `http://localhost:8000/#firmware`.
+2. Tab **Update firmware**: choose **H3A macro pad (QMK, VIA)**; the page checks the file.
+3. Pico in update mode, then **Install to the RPI-RP2 drive** and pick `RPI-RP2` (no File System Access: **Download
+   the file** and drag it onto the drive).
+4. The drive disappears after a few seconds: the pad restarts with QMK.
+5. Tab **Configure keys** → **Connect to the macro pad**: the 11 keys show Fett … Speichern.
+6. In Word, press every key once. The Windows keyboard layout must be **German** (else Z and Y swap).
+
+| What you see | Why | Fix |
+|---|---|---|
+| No RPI-RP2 drive | BOOTSEL let go too early, or a charge-only cable | hold BOOTSEL until the drive is there; other cable |
+| "Connect" lists no pad | test sketch / other firmware still on it, or Firefox/Safari | install QMK; use Chrome or Edge |
+| A whole row or column does nothing | wiring, or a firmware with another pin map | test sketch again (section 4); use `h3a_macro_via.uf2` |
