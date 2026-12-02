@@ -1,3 +1,4 @@
+#include <stdarg.h>
 // H3A macro pad v7 – wiring test for the Raspberry Pi Pico (Arduino IDE, "Raspberry Pi Pico/RP2040" core by
 // Earle Philhower). Open the Serial Monitor at 115200 baud. Pins and keys follow hardware/versions/7_macro_pad/README.md.
 //   - At start (and on 's'): checks for solder bridges (GPIO to GND, row to row, row to column...). Press NO key then.
@@ -10,6 +11,9 @@ const char* NAMES[3][4] = {
   {"Alles mark.", "Ausschn.", "Kopieren", "Einfuegen"},
   {"Rueckgaengig", nullptr, "Wiederh.", "Speichern"}};   // R2/C1 has no key
 const uint8_t ALL[] = {16, 17, 18, 19, 20, 21, 22};
+
+// printf for any Pico core (the Arduino Mbed core has no Serial.printf)
+void out(const char* fmt, ...) { char b[128]; va_list a; va_start(a, fmt); vsnprintf(b, sizeof b, fmt, a); va_end(a); Serial.print(b); }
 
 uint8_t state[3][4];   // 0 up, 1 ok, 2 diode backwards, 3 diode shorted/missing
 bool seen[3][4];
@@ -38,11 +42,11 @@ void shortTest() {
   int faults = 0;
   allPullup(); delay(5);
   for (uint8_t p : ALL)
-    if (digitalRead(p) == LOW) { Serial.printf("  FAIL %s reads LOW: shorted to GND (check pins 23/28)\n", pinName(p)); faults++; }
+    if (digitalRead(p) == LOW) { out("  FAIL %s reads LOW: shorted to GND (check pins 23/28)\n", pinName(p)); faults++; }
   for (uint8_t a : ALL)
     for (uint8_t b : ALL)
       if (a < b && (conducts(a, b) || conducts(b, a))) {
-        Serial.printf("  FAIL %s <-> %s connected (solder bridge, or a key is held)\n", pinName(a), pinName(b)); faults++;
+        out("  FAIL %s <-> %s connected (solder bridge, or a key is held)\n", pinName(a), pinName(b)); faults++;
       }
   Serial.println(faults ? "== Fix the shorts above before going on ==" : "== No shorts. Now press every key once ==");
 }
@@ -51,7 +55,7 @@ void listMissing() {
   int n = 0;
   Serial.print("Not tested yet:");
   for (int r = 0; r < 3; r++) for (int c = 0; c < 4; c++)
-    if (NAMES[r][c] && !seen[r][c]) { Serial.printf(" [%s]", NAMES[r][c]); n++; }
+    if (NAMES[r][c] && !seen[r][c]) { out(" [%s]", NAMES[r][c]); n++; }
   Serial.println(n ? "" : " none - all 11 keys OK, ready to close the case.");
 }
 
@@ -80,7 +84,7 @@ void loop() {
       const char* name = NAMES[r][c] ? NAMES[r][c] : "NO KEY HERE - wiring error";
       const char* verdict[] = {"", "OK", "FAIL diode backwards (band must face the row wire)",
                                "FAIL diode shorted or bridged"};
-      Serial.printf("R%d C%d  %-13s %s\n", r, c, name, verdict[s]);
+      out("R%d C%d  %-13s %s\n", r, c, name, verdict[s]);
       if (s == 1 && NAMES[r][c] && !seen[r][c]) { seen[r][c] = true; listMissing(); }
     }
   delay(10);   // ponytail: no debounce, a bouncing switch may print twice – harmless for a test
