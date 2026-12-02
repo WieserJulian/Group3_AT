@@ -158,6 +158,34 @@ For other people, host the folder on any HTTPS static host (e.g. GitHub Pages) a
 `bootable/` to `firmware/` next to `index.html`. No server-side code is needed. Or ship the
 desktop app (`web/desktop/`).
 
+## Desktop app (`web/desktop/`)
+
+The same page in an Electron window, for users who should not need a browser or a web host.
+`main.js` serves the page over `app://h3a/` with `files.js` (so `/firmware/` is `bootable/`); that origin is
+secure, so WebHID, WebUSB and the drive picker work. Electron shows no device chooser: the app picks the
+first H3A pad (`feed:4835`) or RP2040 boot ROM (`2e8a:0003`) and allows no other device. Links to other sites
+open in the normal browser. Saved configs live in the app's own storage.
+
+```sh
+cd web/desktop
+npm ci
+npm start                        # run from source
+npm run check                    # smoke test through Playwright's Electron driver
+npm run dist                     # dist/H3A-Keyboard-Setup-Installer-<v>.exe and -Portable-<v>.exe
+```
+
+**[verified: smoke test passes from source and on the packaged `win-unpacked` exe, 2026-12-02, Electron 45;
+no pad or Pico attached, so device access is unverified]** The exe is not code-signed: Windows SmartScreen
+warns on first start ("More info" → "Run anyway").
+
+**CI/CD** (`.github/workflows/desktop.yml`): every push and PR runs the unit tests, the browser checks, the
+Windows build and the packaged-app smoke test, and uploads both exe files as a build artifact. Pushing a tag
+`vX.Y.Z` also sets the app version and creates a GitHub Release with both exe files and every `bootable/*.uf2`:
+
+```sh
+git tag v0.1.0 && git push origin v0.1.0
+```
+
 ## Tests
 
 ```sh

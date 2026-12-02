@@ -1,0 +1,34 @@
+// Starts the desktop app through Playwright's Electron driver and checks what a user would see.
+// Run: npm run check   (needs the playwright package; no device is attached)
+// Packaged build: H3A_EXE="dist/win-unpacked/H3A Keyboard Setup.exe" npm run check
+const assert = require('node:assert');
+const path = require('path');
+const { _electron: electron } = require('playwright');
+
+(async () => {
+  const app = await electron.launch(process.env.H3A_EXE ? { executablePath: process.env.H3A_EXE } : { executablePath: require('electron'), args: [__dirname], cwd: __dirname });
+  try {
+    const win = await app.firstWindow();
+    const errors = [];
+    win.on('pageerror', (e) => errors.push(e.message));
+    await win.waitForLoadState('load');
+    assert.strictEqual(new URL(win.url()).protocol, 'app:');
+    const env = await win.evaluate(() => ({ secure: isSecureContext, hid: !!navigator.hid, usb: !!navigator.usb, configs: typeof CONFIGS }));
+    assert.deepStrictEqual(env, { secure: true, hid: true, usb: true, configs: 'object' });
+
+    await win.evaluate(() => { location.hash = '#firmware'; });
+    await win.waitForSelector('#file-status.ok'); // firmware.json + .uf2 from bootable/ via app://
+    assert.strictEqual(await win.evaluate(() => fetch('/firmware/..%2f..%2fREADME.md').then((r) => r.status)), 404);
+
+    await win.evaluate(() => { location.hash = '#configure'; });
+    await win.click('#via-offline');
+    await win.fill('#via-name', 'Smoke');
+    await win.click('#via-save');
+    await win.waitForFunction(() => CONFIGS.list(localStorage).includes('Smoke'));
+    await win.evaluate(() => CONFIGS.remove(localStorage, 'Smoke'));
+    assert.deepStrictEqual(errors, []);
+    console.log('desktop smoke check passed (' + path.basename(win.url()) + ')');
+  } finally {
+    await app.close();
+  }
+})().catch((e) => { console.error('FAIL', e); process.exit(1); });
