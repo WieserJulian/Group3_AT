@@ -139,3 +139,40 @@ test('layout file: export -> parse round-trip and rejects bad files', () => {
   assert.throws(() => VIA.parseLayout({ ...json, layers: [[1, 2]] }), /layers/);
   assert.throws(() => VIA.parseLayout({ ...json, macros: [[{ type: 'tap', key: 'nope' }]] }), /Unknown key/);
 });
+
+test('defaultLayout: the firmware keymap on layer 1, layers 2-4 transparent, empty macros', () => {
+  const d = VIA.defaultLayout();
+  assert.strictEqual(d.layers.length, 4);
+  assert.deepStrictEqual(d.layers[0].map(VIA.label), ['Fett', 'Kursiv', 'Unterstrichen', 'Seitenumbruch', 'Alles markieren',
+    'Ausschneiden', 'Kopieren', 'Einfügen', 'Rückgängig', 'Wiederherstellen', 'Speichern']);
+  assert.ok(d.layers.slice(1).every((l) => l.length === 11 && l.every((c) => c === VIA.QK.TRNS)));
+  assert.deepStrictEqual(d.macros, Array.from({ length: 16 }, () => []));
+  assert.deepStrictEqual(VIA.parseLayout(VIA.exportLayout(d.layers, d.macros)), d);
+});
+
+test('diffLayout: lists only what the pad has to change', () => {
+  const pad = VIA.defaultLayout();
+  const same = VIA.diffLayout(pad, VIA.defaultLayout(), 100);
+  assert.deepStrictEqual(same, { keys: [], macroBuf: null, skippedLayers: 0, count: 0 });
+
+  const draft = VIA.defaultLayout(5);
+  draft.layers[0][3] = 0x5221; // MO(1)
+  draft.layers[1][0] = VIA.encode({ key: 'A' });
+  const d = VIA.diffLayout(pad, draft, 100);
+  assert.deepStrictEqual(d.keys, [[0, 3, 0x5221], [1, 0, 0x04]]);
+  assert.strictEqual(d.macroBuf, null);
+  assert.strictEqual(d.skippedLayers, 1);
+  assert.strictEqual(d.count, 2);
+});
+
+test('diffLayout: macros only when they differ, sized to the pad, missing draft macros are empty', () => {
+  const pad = VIA.defaultLayout(4, 3);
+  const draft = VIA.defaultLayout(4, 1);
+  assert.strictEqual(VIA.diffLayout(pad, draft, 50).macroBuf, null);
+  draft.macros[0] = [{ type: 'tap', mods: ['ctrl'], key: 'A' }];
+  const d = VIA.diffLayout(pad, draft, 50);
+  assert.strictEqual(d.macroBuf.length, 50);
+  assert.deepStrictEqual(VIA.decodeMacros(d.macroBuf, 3), [draft.macros[0], [], []]);
+  assert.strictEqual(d.count, 1);
+  assert.throws(() => VIA.diffLayout(pad, draft, 5), /too long/);
+});

@@ -181,6 +181,29 @@
     return { layers: obj.layers, macros };
   }
 
+  // ---- Draft vs pad. A layout is { layers: [[code per LAYOUT key]], macros: [steps] } ----
+  // What the firmware ships (keymaps/via/keymap.c): Word presets on layer 1, the rest transparent.
+  function defaultLayout(layers = 4, macros = 16) {
+    const base = PRESETS.slice(0, LAYOUT.length).map(([, c]) => c);
+    return {
+      layers: Array.from({ length: layers }, (_, l) => (l ? LAYOUT.map(() => QK.TRNS) : base)),
+      macros: Array.from({ length: macros }, () => []),
+    };
+  }
+  // The writes that make the pad equal the draft. Layers the pad lacks are skipped; draft macros
+  // beyond the pad's count are dropped, missing ones are empty. Throws if the macros do not fit.
+  function diffLayout(pad, draft, macroSize) {
+    const keys = [];
+    pad.layers.forEach((row, l) => row.forEach((c, i) => {
+      const want = draft.layers[l] && draft.layers[l][i];
+      if (want !== undefined && want !== c) keys.push([l, i, want]);
+    }));
+    const macros = pad.macros.map((_, i) => draft.macros[i] || []);
+    const macroBuf = JSON.stringify(macros) === JSON.stringify(pad.macros) ? null : encodeMacros(macros, macroSize);
+    const skippedLayers = Math.max(0, draft.layers.length - pad.layers.length);
+    return { keys, macroBuf, skippedLayers, count: keys.length + (macroBuf ? 1 : 0) };
+  }
+
   function packet(...bytes) {
     const p = new Uint8Array(32);
     p.set(bytes);
@@ -253,7 +276,7 @@
   }
 
   const api = { Via, CMD, QK, FILTER, KEYS, PRESETS, MEDIA, LAYOUT, FORMAT, encode, decode, combo, label, layerKey, isMacro,
-    catalog, encodeMacro, decodeMacro, encodeMacros, decodeMacros, describeMacro, exportLayout, parseLayout, packet };
+    catalog, encodeMacro, decodeMacro, encodeMacros, decodeMacros, describeMacro, exportLayout, parseLayout, defaultLayout, diffLayout, packet };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.VIA = api;
 })(typeof self !== 'undefined' ? self : this);
