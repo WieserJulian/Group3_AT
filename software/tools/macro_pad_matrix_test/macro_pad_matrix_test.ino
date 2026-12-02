@@ -1,16 +1,17 @@
 #include <stdarg.h>
 // H3A macro pad v7 – wiring test for the Raspberry Pi Pico (Arduino IDE, "Raspberry Pi Pico/RP2040" core by
-// Earle Philhower). Open the Serial Monitor at 115200 baud. Pins and keys follow hardware/versions/7_macro_pad/README.md.
+// Earle Philhower). Open the Serial Monitor at 115200 baud. Pins and keys follow hardware/versions/7_macro_pad/README.md
+// (one pin map for hand wiring and foil PCB, same as QMK software/h3a_qmk/keyboards/h3a_macro/keyboard.json).
 //   - At start (and on 's'): checks for solder bridges (GPIO to GND, row to row, row to column...). Press NO key then.
 //   - Then press every key once: each press prints the key and whether the diode is right.
 //   - 'l' lists the keys not tested yet.
-const uint8_t ROWS[] = {16, 17, 18};       // R0 GP16, R1 GP17, R2 GP18
-const uint8_t COLS[] = {19, 20, 21, 22};   // C0 GP19 .. C3 GP22
+const uint8_t ROWS[] = {22, 18, 16};       // R0 GP22 (pin 29), R1 GP18 (pin 24), R2 GP16 (pin 21)
+const uint8_t COLS[] = {27, 19, 26, 21};   // C0 GP27 (pin 32), C1 GP19 (pin 25), C2 GP26 (pin 31), C3 GP21 (pin 27)
 const char* NAMES[3][4] = {
   {"Fett", "Kursiv", "Unterstr.", "Seitenumbr."},
   {"Alles mark.", "Ausschn.", "Kopieren", "Einfuegen"},
   {"Rueckgaengig", nullptr, "Wiederh.", "Speichern"}};   // R2/C1 has no key
-const uint8_t ALL[] = {16, 17, 18, 19, 20, 21, 22};
+const uint8_t ALL[] = {22, 18, 16, 27, 19, 26, 21};
 
 // printf for any Pico core (the Arduino Mbed core has no Serial.printf)
 void out(const char* fmt, ...) { char b[128]; va_list a; va_start(a, fmt); vsnprintf(b, sizeof b, fmt, a); va_end(a); Serial.print(b); }
@@ -32,8 +33,8 @@ bool conducts(uint8_t out, uint8_t in) {
 
 const char* pinName(uint8_t p) {
   static char buf[12];
-  snprintf(buf, sizeof buf, "%s GP%u", p <= 18 ? (p == 16 ? "R0" : p == 17 ? "R1" : "R2")
-                                       : (p == 19 ? "C0" : p == 20 ? "C1" : p == 21 ? "C2" : "C3"), p);
+  for (int i = 0; i < 3; i++) if (ROWS[i] == p) snprintf(buf, sizeof buf, "R%d GP%u", i, p);
+  for (int i = 0; i < 4; i++) if (COLS[i] == p) snprintf(buf, sizeof buf, "C%d GP%u", i, p);
   return buf;
 }
 
@@ -42,7 +43,7 @@ void shortTest() {
   int faults = 0;
   allPullup(); delay(5);
   for (uint8_t p : ALL)
-    if (digitalRead(p) == LOW) { out("  FAIL %s reads LOW: shorted to GND (check pins 23/28)\n", pinName(p)); faults++; }
+    if (digitalRead(p) == LOW) { out("  FAIL %s reads LOW: shorted to GND (check pins 23/28/33)\n", pinName(p)); faults++; }
   for (uint8_t a : ALL)
     for (uint8_t b : ALL)
       if (a < b && (conducts(a, b) || conducts(b, a))) {

@@ -2,7 +2,7 @@
 import json, sys
 T = 0.6                      # wire thickness drawn
 ZPIN, ZB, ZC, ZR, ZPAD = -5.0, -6.5, -7.5, -8.7, -2.3   # pin tips, row bus+diodes, columns, row leads, Pico pads
-PAD_X = 37.5 + 1.61          # Pico inner pin row (pins 21-40), Pico face-down
+PAD_X = 37.5 + 1.61          # Pico inner pin row (pins 21-40; used: 21, 24, 25, 27, 29, 31, 32), Pico face-down
 pin_y = lambda n: 40.6 - 1.37 - (40 - n) * 2.54         # pin 40 at the USB end
 steps = []
 def box(c, size, name, body, op="new"):
@@ -30,9 +30,10 @@ keys = [("Fett",-48,24,0,0),("Kursiv",-24,24,0,1),("Unterstr",0,24,0,2),("Seiten
 # Pico (PCB back glued to plate underside), USB, used pads
 box([48, 15.1, -1.8], [21, 51, 1], "pico_pcb", "Pico")
 box([48, 39.15, -3.65], [8, 5.5, 2.7], "pico_usb", "Pico USB")
-rows = {0: ("R0", 21, 31.5, "#d62728"), 1: ("R1", 22, 32.4, "#ff7f0e"), 2: ("R2", 24, 33.3, "#e6b800")}
-cols = {0: ("C0", 25, 36.9, -38.0, "#1f77b4"), 1: ("C1", 26, 36.0, -36.8, "#17becf"),
-        2: ("C2", 27, 35.1, -35.6, "#9467bd"), 3: ("C3", 29, 34.2, -34.4, "#e377c2")}
+# Pin map = foil PCB map (gen_foil_pcb.py), so one firmware fits both builds.
+rows = {0: ("R0", 29, 31.5, "#d62728"), 1: ("R1", 24, 32.4, "#ff7f0e"), 2: ("R2", 21, 33.3, "#e6b800")}
+cols = {0: ("C0", 32, 36.9, -38.0, "#1f77b4"), 1: ("C1", 25, 36.0, -36.8, "#17becf"),
+        2: ("C2", 31, 35.1, -35.6, "#9467bd"), 3: ("C3", 27, 34.2, -34.4, "#e377c2")}
 for sig, pin, *_ in list(rows.values()) + list(cols.values()):
     box([PAD_X, pin_y(pin), ZPAD - 0.15], [1.6, 1.6, 0.3], f"pad_{pin}", f"Pin{pin} {sig}")
 # rows: diode legs from switch pin 2 (x+5, y+3.8) to the bus at y-4, bus to lane, lead to pad

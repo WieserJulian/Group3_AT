@@ -1,0 +1,12 @@
+[
+  {
+    "file": "h3a_macro_via.uf2",
+    "name": "H3A macro pad (QMK, VIA)",
+    "description": "11 Word shortcuts, keys changeable on the Configure keys tab. Built from software/h3a_qmk/keyboards/h3a_macro (keymap via)."
+  },
+  {
+    "file": "h3a_default.uf2",
+    "name": "H3A one-handed keyboard + thumb pad",
+    "description": "Default layout (QMK). Copied from bootable/h3a_default.uf2."
+  }
+]

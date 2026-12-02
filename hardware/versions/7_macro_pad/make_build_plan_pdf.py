@@ -14,8 +14,8 @@ B = ParagraphStyle("b", parent=ss["BodyText"], fontSize=9, leading=12)
 S = ParagraphStyle("s", parent=B, fontSize=8, leading=10)
 
 NET = {"R0": "#d62728", "R1": "#ff7f0e", "R2": "#c9a100", "C0": "#1f77b4", "C1": "#17becf", "C2": "#9467bd", "C3": "#e377c2"}
-PIN = {"R0": 21, "R1": 22, "R2": 24, "C0": 25, "C1": 26, "C2": 27, "C3": 29}
-GP = {"R0": 16, "R1": 17, "R2": 18, "C0": 19, "C1": 20, "C2": 21, "C3": 22}
+PIN = {"R0": 29, "R1": 24, "R2": 21, "C0": 32, "C1": 25, "C2": 31, "C3": 27}  # same map as the foil PCB
+GP = {"R0": 22, "R1": 18, "R2": 16, "C0": 27, "C1": 19, "C2": 26, "C3": 21}
 KEYS = [("Fett", -48, 24, 0, 0), ("Kursiv", -24, 24, 0, 1), ("Unterstr.", 0, 24, 0, 2), ("Seitenumbr.", 24, 24, 0, 3),
         ("Alles mark.", -48, 0, 1, 0), ("Ausschn.", -24, 0, 1, 1), ("Kopieren", 0, 0, 1, 2), ("Einfügen", 24, 0, 1, 3),
         ("Rückgängig", -36, -24, 2, 0), ("Wiederh.", 0, -24, 2, 2), ("Speichern", 24, -24, 2, 3)]
@@ -229,11 +229,11 @@ story.append(CaseBottom())
 story.append(Spacer(1, 4))
 story.append(tbl([
     ["", "Step", "Check"],
-    ["[ ]", "1. Test the Pico alone (headers removed): flash the sketch, touch pad 21 (GP16) to pad 25 (GP19) with a wire", "prints <i>Fett OK</i>"],
+    ["[ ]", "1. Test the Pico alone (headers removed): flash the sketch, touch pad 29 (GP22) to pad 32 (GP27) with a wire", "prints <i>Fett OK</i>"],
     ["[ ]", "2. Clip the 11 switches into the case", "all flush, none loose"],
     ["[ ]", "3. Row 0 diodes: anode on pin 2, band towards the bus, cathode legs soldered into one bus", "meter in diode mode: red on pin 2, black on bus = ~0.6 V; reversed = nothing"],
     ["[ ]", "4. Columns: insulated wire on pin 1, strip only at the joints", ""],
-    ["[ ]", "5. Leads soldered straight to the Pico pads: 21, 22, 24 rows - 25, 26, 27, 29 columns. Leave the Pico loose (not glued) until everything passes", "no blob on 23 / 28 (GND)"],
+    ["[ ]", "5. Leads soldered straight to the Pico pads: rows 29, 24, 21 (R0, R1, R2) - columns 32, 25, 31, 27 (C0-C3), insulated near the Pico. Leave the Pico loose (not glued) until everything passes", "no blob on 23 / 28 / 33 (GND)"],
     ["[ ]", "6. Test, then repeat 3-6 for row 1 and row 2", "every key of the row: OK"],
 ], [10 * mm, 150 * mm, 92 * mm]))
 story.append(PageBreak())
@@ -244,8 +244,8 @@ P("Start the Serial Monitor <b>without pressing a key</b>: the short test runs f
   "After each new key it lists what is still untested. Type <b>l</b> to list again, <b>s</b> to re-run the short test.")
 story.append(tbl([
     ["Output", "Meaning", "Fix"],
-    ["FAIL R1 GP17 reads LOW: shorted to GND", "solder bridge to pin 23 / 28 or a GND pad", "reflow that pad"],
-    ["FAIL R0 GP16 <-> R1 GP17 connected", "two wires touch, a bridge, or a key was held", "find the bare spot"],
+    ["FAIL R1 GP18 reads LOW: shorted to GND", "solder bridge to pin 23 / 28 / 33 or a GND pad", "reflow that pad"],
+    ["FAIL R0 GP22 <-> R1 GP18 connected", "two wires touch, a bridge, or a key was held", "find the bare spot"],
     ["R0 C2  Unterstr.  OK", "key, diode and both wires good", "-"],
     ["FAIL diode backwards", "diode the wrong way round", "turn it: band towards the row"],
     ["FAIL diode shorted or bridged", "diode legs bridged, or a wire bypasses the diode", "re-solder"],
@@ -255,12 +255,45 @@ story.append(tbl([
 P("6. Before closing the case", H2)
 story.append(checkbox_rows([
     "Test prints <b>all 11 keys OK</b> and the short test is clean",
-    "Pico glued face down (USB in the notch), wires pressed flat - then run <b>s</b> again (gluing often makes a new short)",
+    "<b>Install QMK now</b> (section 7, page 5) and check all 11 keys in Word - the BOOTSEL button is hard to reach once the Pico is glued",
+    "Pico glued face down (USB in the notch), wires pressed flat - then check the keys again (gluing often makes a new short)",
     "Kapton over the Pico pads and where bare row buses cross column wires",
     "Lay the pad on the table: nothing sticks out below the case, it does not rock",
-    "Flash the real firmware: QMK <i>h3a_macro</i> (rows GP16-18, cols GP19-22, COL2ROW) - still to be written",
     "Caps on (2u on Rückgängig), guard on with 4 x M2 x 18, no cap touches the guard, every key types its shortcut in Word",
 ]))
+story.append(PageBreak())
+
+# ---- page 5: real firmware
+P("7. Get the Pico ready: install the QMK firmware", H1)
+P("The test sketch only checks the wiring - the pad does not type with it. The real firmware is QMK <i>h3a_macro</i>, keymap <i>via</i> "
+  "(file <font face='Courier'>h3a_macro_via.uf2</font>, rows GP22/18/16, cols GP27/19/26/21, COL2ROW - the same pin map for hand wiring and foil PCB). "
+  "It is installed with the web page <font face='Courier'>web/flasher</font>; afterwards the keys can be changed there without installing again.")
+P("Put the Pico into update mode (a drive called RPI-RP2 appears)", H2)
+story.append(tbl([
+    ["When", "How"],
+    ["First time (new Pico, or the test sketch is on it)", "Unplug USB. Hold the white <b>BOOTSEL</b> button on the Pico, plug USB in, let go."],
+    ["QMK is already on it", "Hold the <b>Fett</b> key (top left) while plugging USB in - or click <b>Restart into update mode</b> on the web page (Configure keys)."],
+    ["Nothing works / Pico glued", "Unscrew the guard, reach BOOTSEL, as in the first row. (Double-tap reset needs a reset button on RUN - not fitted.)"],
+], [80 * mm, 172 * mm]))
+P("Install", H2)
+story.append(checkbox_rows([
+    "Open the web page in <b>Chrome or Edge</b> on a computer: the hosted link, or locally <font face='Courier'>cd web/flasher</font> then "
+    "<font face='Courier'>node test/serve.js 8000</font> and open <font face='Courier'>http://localhost:8000/#firmware</font>",
+    "Tab <b>Update firmware</b>: choose <b>H3A macro pad (QMK, VIA)</b> - the page checks the file (\"Ready: ... RP2040\")",
+    "Pico in update mode (table above), then <b>Install to the RPI-RP2 drive</b>: pick the drive RPI-RP2, allow saving",
+    "The drive disappears by itself after a few seconds: the pad restarts with QMK. No browser? Use <b>Download the file</b> and drag it onto RPI-RP2",
+    "Tab <b>Configure keys</b> - <b>Connect to the macro pad</b>: the 11 keys show Fett, Kursiv, ... Speichern",
+    "Open Word, press every key once: each one does its shortcut (Windows keyboard layout must be <b>German</b>)",
+]))
+P("If it does not work", H2)
+story.append(tbl([
+    ["What you see", "Why", "Fix"],
+    ["No RPI-RP2 drive", "BOOTSEL let go too early, or a charge-only USB cable", "hold BOOTSEL until the drive is there; try another cable"],
+    ["\"Connect\" lists no pad", "still the test sketch or other firmware on it, or Firefox / Safari", "install QMK (above); use Chrome or Edge"],
+    ["Keys type the wrong thing, e.g. Z and Y swapped", "Windows layout is English (US)", "set the keyboard layout to German"],
+    ["A whole row or column does nothing", "wiring, or a firmware with another pin map", "run the test sketch again (section 5); use h3a_macro_via.uf2"],
+    ["Pad worked, now a key is wrong", "it was changed on the web page", "Configure keys: pick the key, choose the shortcut again"],
+], [70 * mm, 95 * mm, 87 * mm]))
 
 doc = SimpleDocTemplate(OUT, pagesize=landscape(A4), leftMargin=15 * mm, rightMargin=15 * mm, topMargin=12 * mm,
                         bottomMargin=14 * mm, title="H3A Macro Pad v7 - Build Plan")

@@ -259,12 +259,13 @@ Status: **OPEN** · **PARTIAL** · **DONE**
 
 ## Backlog (optional, not scheduled)
 
-- **B1 – Web configurator (R15):** Vial or another browser-based tool for remapping without reflashing.
+- **B1 – Web configurator (R15):** Vial or another browser-based tool for remapping without reflashing. Macro pad: done
+  on branch `MacroPad` (`web/flasher/`, QMK keymap `h3a_macro:via`), untested on hardware.
 - **B2 – Mouse functions (R16):** right-click and cursor keys through QMK `mousekey`.
 - **B3 – Custom PCB:** flexible or segmented PCB instead of hand-wiring, after the presentation.
 - **B4 – Web flasher (R17):** hobby side project, nice to have. A spike exists on the branch
   `ccr-9649fee4-6nzxjp` under `web/flasher/` and is untested on hardware. It takes no time from T0–T15 and is not
-  needed for the presentation. Merge it into `master` once it has flashed a real Pico.
+  needed for the presentation. Merge it into `master` once it has flashed a real Pico. Now on branch `MacroPad`.
 
 ---
 
