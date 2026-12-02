@@ -41,21 +41,37 @@
         <div>
           <h2>Change what your macro pad keys do</h2>
           <ol class="flow">
-            <li><span class="dot" aria-hidden="true">1</span> Connect the pad</li>
-            <li><span class="dot" aria-hidden="true">2</span> Click a key</li>
-            <li><span class="dot" aria-hidden="true">3</span> Click what it should do</li>
+            <li><span class="dot" aria-hidden="true">1</span> Click a key</li>
+            <li><span class="dot" aria-hidden="true">2</span> Click what it should do</li>
+            <li><span class="dot" aria-hidden="true">3</span> Click "Apply to pad"</li>
           </ol>
-          <p class="hint">Plug in the macro pad as usual. Every change is saved on the pad at once and stays after unplugging. Works in Chrome or Edge, no driver needed.</p>
-          <button id="via-connect" class="primary" type="button">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 7V3m6 4V3M7 7h10v5a5 5 0 0 1-10 0V7Zm5 10v4"/></svg>
-            Connect to the macro pad
-          </button>
+          <p class="hint">Your changes stay here, also without the pad, until you click "Apply to pad". Save them under a name to use them again later. Applied changes stay on the pad after unplugging. Works in Chrome, Edge or the desktop app, no driver needed.</p>
+          <div class="tools">
+            <button id="via-connect" class="primary" type="button">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 7V3m6 4V3M7 7h10v5a5 5 0 0 1-10 0V7Zm5 10v4"/></svg>
+              Connect to the macro pad
+            </button>
+            <button id="via-offline" type="button">Edit without the pad</button>
+          </div>
         </div>
       </div>
 
       <div id="via-status" class="status toast" role="status" aria-live="polite"></div>
 
       <div id="via-workspace" hidden>
+        <div class="toolbar configs">
+          <div class="tools">
+            <label class="field inline"><span>Saved configs</span> <select id="via-config"></select></label>
+            <button id="via-delete" type="button" class="ghost danger">Delete</button>
+          </div>
+          <div class="tools">
+            <label class="field inline"><span>Name</span> <input id="via-name" type="text" maxlength="60" autocomplete="off"></label>
+            <button id="via-save" type="button">Save config</button>
+          </div>
+          <div class="tools">
+            <button id="via-apply" type="button" class="primary">Apply to pad</button>
+          </div>
+        </div>
         <div class="toolbar">
           <div id="via-layers" class="seg" role="tablist" aria-label="Layers"></div>
           <div class="tools">
@@ -145,7 +161,7 @@
           <p id="mac-size" class="hint"></p>
           <div id="mac-err" class="status err" role="alert"></div>
           <div class="actions">
-            <button id="mac-save" class="primary" type="button">Save macros to the pad</button>
+            <button id="mac-save" class="primary" type="button">Use these macros</button>
             <button value="cancel" type="submit">Cancel</button>
           </div>
         </form>
@@ -205,6 +221,7 @@
   <script src="uf2.js"></script>
   <script src="picoboot.js"></script>
   <script src="via.js"></script>
+  <script src="configs.js"></script>
   <script src="flasher.js"></script>
   <script src="configurator.js"></script>
 </body>

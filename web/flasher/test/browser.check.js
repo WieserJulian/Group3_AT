@@ -182,6 +182,8 @@ async function main() {
     p4.on('pageerror', (e) => p4problems.push('pageerror: ' + e.message));
     await p4.goto(base);
     const pad = () => p4.evaluate(() => window.__pad);
+    const statusIs = (re) => p4.waitForFunction((src) => new RegExp(src).test(document.getElementById('via-status').textContent), re.source);
+    const applied = async () => { await p4.click('#via-apply'); await statusIs(/Applied/); };
     await check('configurator: connect reads 4 layers and shows the Word defaults', async () => {
       assert.strictEqual(await p4.isVisible('#via-welcome'), true);
       await p4.screenshot({ path: path.join(SHOTS, 'configurator-welcome.png'), fullPage: true });
@@ -190,31 +192,41 @@ async function main() {
       assert.strictEqual(await p4.locator('#via-pad .key').count(), 11);
       assert.strictEqual(await p4.locator('#via-layers [role=tab]').count(), 4);
       assert.match(await p4.textContent('#via-pad .key >> nth=0'), /^FettStrg\+Umschalt\+F$/);
+      assert.strictEqual(await p4.textContent('#via-apply'), 'Pad is up to date');
     });
-    await check('configurator: palette click saves, Undo restores', async () => {
+    await check('configurator: a palette click changes only the draft, Undo restores it', async () => {
       await p4.click('#via-pad .key >> nth=0');
       await p4.click('#via-tiles .tile:has-text("Kursiv")');
-      await p4.waitForFunction(() => /Saved/.test(document.getElementById('via-status').textContent));
-      assert.strictEqual((await pad()).layers[0][0][0], 0x030e);
+      await statusIs(/Apply to pad/);
+      assert.strictEqual((await pad()).layers[0][0][0], 0x0309); // nothing sent
+      assert.strictEqual(await p4.locator('#via-pad .key.changed').count(), 1);
+      assert.strictEqual(await p4.textContent('#via-apply'), 'Apply to pad (1 change)');
       await p4.click('#via-status button:has-text("Undo")');
-      await p4.waitForFunction(() => /Undone/.test(document.getElementById('via-status').textContent));
-      assert.strictEqual((await pad()).layers[0][0][0], 0x0309);
+      await statusIs(/Undone/);
+      assert.strictEqual(await p4.locator('#via-pad .key.changed').count(), 0);
+    });
+    await check('configurator: Apply to pad writes the draft', async () => {
+      await p4.click('#via-tiles .tile:has-text("Kursiv")');
+      await applied();
+      assert.strictEqual((await pad()).layers[0][0][0], 0x030e);
+      assert.strictEqual(await p4.locator('#via-pad .key.changed').count(), 0);
+      assert.strictEqual(await p4.isDisabled('#via-apply'), true);
     });
     await check('configurator: layer key on layer 1, layer 2 shows transparent keys', async () => {
       await p4.click('#via-pad .key >> nth=3');
       await p4.click('#via-cats [data-cat=layers]');
       await p4.click('#via-tiles .tile:has-text("Ebene 2 halten")');
-      await p4.waitForFunction(() => /Saved/.test(document.getElementById('via-status').textContent));
-      assert.strictEqual((await pad()).layers[0][0][3], 0x5221);
       await p4.click('#via-layers [role=tab] >> nth=1');
       assert.strictEqual(await p4.locator('#via-pad .key.trns').count(), 11);
       await p4.click('#via-cats [data-cat=media]');
       await p4.click('#via-tiles .tile:has-text("Lauter")');
-      await p4.waitForFunction(() => /Saved/.test(document.getElementById('via-status').textContent));
+      assert.strictEqual(await p4.textContent('#via-apply'), 'Apply to pad (2 changes)');
+      await applied();
+      assert.strictEqual((await pad()).layers[0][0][3], 0x5221);
       assert.strictEqual((await pad()).layers[1][0][3], 0xa9);
       await p4.screenshot({ path: path.join(SHOTS, 'configurator-layer2.png'), fullPage: true });
     });
-    await check('configurator: macro editor writes QMK macro bytes', async () => {
+    await check('configurator: macro editor changes the draft, Apply writes QMK macro bytes', async () => {
       await p4.click('#via-cats [data-cat=macros]');
       await p4.click('#via-macro-edit');
       await p4.check('#mac-ctrl');
@@ -223,9 +235,32 @@ async function main() {
       await p4.click('#mac-add-wait');
       await p4.screenshot({ path: path.join(SHOTS, 'configurator-macro.png') });
       await p4.click('#mac-save');
-      await p4.waitForFunction(() => /Macros saved/.test(document.getElementById('via-status').textContent));
+      await statusIs(/Macros changed/);
+      assert.strictEqual((await pad()).macros[0], 0);
+      await applied();
       assert.deepStrictEqual((await pad()).macros.slice(0, 16), [1, 2, 0xe0, 1, 1, 4, 1, 3, 0xe0, 1, 4, 0x31, 0x30, 0x30, 0x7c, 0]);
       assert.match(await p4.textContent('#via-tiles .tile >> nth=0'), /Strg\+A, warten 100 ms/);
+    });
+    await check('configurator: save a config, reload offline, open it again', async () => {
+      await p4.click('#via-layers [role=tab] >> nth=0');
+      await p4.fill('#via-name', 'Word');
+      await p4.click('#via-save');
+      await statusIs(/Saved as "Word"/);
+      await p4.click('#via-pad .key >> nth=0');
+      await p4.click('#via-cats [data-cat=shortcuts]');
+      await p4.click('#via-tiles .tile:has-text("Drucken")');
+      await p4.reload();
+      await p4.click('#via-offline');
+      await p4.waitForSelector('#via-workspace:not([hidden])');
+      assert.match(await p4.textContent('#via-pad .key >> nth=0'), /^Drucken/); // the draft survived
+      assert.strictEqual(await p4.textContent('#via-apply'), 'Connect and apply to pad');
+      await p4.selectOption('#via-config', 'Word');
+      await statusIs(/Opened "Word"/);
+      assert.match(await p4.textContent('#via-pad .key >> nth=0'), /^Kursiv/);
+      assert.strictEqual((await pad()).layers[0][0][0], 0x0309); // fresh fake pad after reload: nothing sent
+      await applied(); // connects, then writes
+      assert.strictEqual((await pad()).layers[0][0][0], 0x030e);
+      assert.strictEqual((await pad()).layers[1][0][3], 0xa9);
     });
     await check('configurator: export then import a changed layout', async () => {
       const [dl] = await Promise.all([p4.waitForEvent('download'), p4.click('#via-export')]);
@@ -235,9 +270,9 @@ async function main() {
       assert.strictEqual(json.layers[0][3], 0x5221);
       json.layers[0][0] = 0x0116; // Speichern
       await p4.setInputFiles('#via-import', { name: 'mine.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(json)) });
-      await p4.waitForFunction(() => /changes 1 key/.test(document.getElementById('via-status').textContent));
-      await p4.click('#via-status button:has-text("Apply")');
-      await p4.waitForFunction(() => /Loaded/.test(document.getElementById('via-status').textContent));
+      await statusIs(/Loaded "mine.json"/);
+      assert.strictEqual(await p4.textContent('#via-apply'), 'Apply to pad (1 change)');
+      await applied();
       assert.strictEqual((await pad()).layers[0][0][0], 0x0116);
       await p4.setInputFiles('#via-import', { name: 'bad.json', mimeType: 'application/json', buffer: Buffer.from('{"format":"x"}') });
       await p4.waitForSelector('#via-status.err');

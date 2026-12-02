@@ -17,7 +17,8 @@ Legend used in this file:
 | File | Purpose |
 |---|---|
 | `index.html`, `style.css`, `flasher.js` | The page: pick firmware → BOOTSEL instructions → install |
-| `configurator.js` | "Configure keys" tab: macro pad key editor over VIA/WebHID |
+| `configurator.js` | "Configure keys" tab: macro pad key editor; edits a draft, "Apply to pad" writes it over VIA/WebHID |
+| `configs.js` | Saved configs (named library) and the draft, in `localStorage` |
 | `uf2.js` | UF2 parser/validator (browser + Node) |
 | `picoboot.js` | WebUSB driver for the RP2040 bootrom's PICOBOOT interface |
 | `files.js` | Node only: maps URL paths to files; `/firmware/*` is served from `bootable/` (used by `test/serve.js` and the desktop app) |
@@ -161,8 +162,8 @@ desktop app (`web/desktop/`).
 
 ```sh
 cd web/flasher
-node --test test/*.test.js       # UF2 validator, PICOBOOT driver and VIA client vs. mock devices (24 tests)
-node test/browser.check.js       # headless Chromium via Playwright (15 checks)
+node --test test/*.test.js       # UF2 validator, PICOBOOT driver and VIA client vs. mock devices, file resolver, saved configs (36 tests)
+node test/browser.check.js       # headless Chromium via Playwright (17 checks)
 ```
 
 What the browser check covers: page renders with no console errors/warnings or failed
@@ -201,9 +202,14 @@ friendly message; with FSA and WebUSB removed, the page defaults to download.
 An Oryx-style editor (like configure.zsa.io) that changes the macro pad **live, with no reflash and no server-side
 compile**: the firmware must be the QMK keymap `via` (`software/h3a_qmk/keyboards/h3a_macro/`). Layout: layer tabs,
 the pad as big keycaps, a palette of actions (Word shortcuts, letters, key combinations, arrows/F-keys, media, layer
-keys, macros) and a "Selected key" panel. Click a key, then click an action: it is saved at once, with **Undo**.
+keys, macros) and a "Selected key" panel. Click a key, then click an action: it changes the **draft**, with **Undo**.
+Nothing reaches the pad until **Apply to pad**, which writes only the differences (`via.js` `diffLayout`); keys not
+on the pad yet have a thick blue border. "Edit without the pad" starts from the firmware defaults (`defaultLayout`).
 Arrow keys move between pad keys; Esc deselects. Deep links: `#configure` (default) and `#firmware`.
 
+- **Saved configs** (`configs.js`): "Save config" stores the draft under a name, "Saved configs" opens one again,
+  "Delete" removes one (with Undo). The draft itself survives reloads. Stored in `localStorage`
+  (`h3a-configs`, `h3a-draft`) of the browser or desktop app, in the layout file format.
 - **Layers**: as many as the firmware reports (VIA default 4). Layers 2-4 start transparent (shown dashed, "as on
   layer 1"). Layer keys: `MO(n)` "halten", `TG(n)` "an/aus", `TO(n)` "wechseln".
 - **Macros**: sequences of key presses (with Strg/Umschalt/Alt) and pauses, edited in a dialog. No free text on
@@ -234,7 +240,7 @@ For each OS/browser: put the Pico in BOOTSEL, open the page from `localhost`, an
 - [ ] WebUSB on Windows with and without Zadig/WinUSB
 - [ ] Download route: file drag-and-drop works
 - [ ] Invalid file (e.g. a Pico 2 `.uf2`) is refused
-- [ ] Macro pad: "Connect" lists the pad, the 11 Word shortcuts show, remapping a key works at once and after replug
+- [ ] Macro pad: "Connect" lists the pad, the 11 Word shortcuts show, "Apply to pad" remaps a key and it stays after replug
 - [ ] Macro pad: a `MO(2)` key switches to layer 2 while held; a macro (e.g. Strg+A, pause, Strg+C) types correctly
 - [ ] Macro pad: save a layout file, change keys, load the file back
 - [ ] Macro pad: "Restart into update mode" brings up RPI-RP2

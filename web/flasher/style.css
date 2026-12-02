@@ -145,6 +145,8 @@ button.danger { color: var(--err); border-color: var(--err-line); }
 .pad .key[aria-pressed=true] { outline: 4px solid var(--accent); outline-offset: 3px; }
 .pad .key[aria-pressed=true]::after { content: "Selected"; position: absolute; top: -12px; right: 8px; padding: 0 8px; border-radius: 999px; background: var(--accent); color: var(--on-accent); font-size: .8rem; font-weight: 700; line-height: 1.6; }
 .pad .key.flash { animation: saved 700ms var(--ease); }
+.pad .key.changed { border-width: 4px; border-style: solid; border-color: var(--accent); }
+.pad .key.changed small::before { content: "not on pad yet · "; font-weight: 700; color: var(--accent); }
 @keyframes saved { 0% { box-shadow: 0 0 0 0 var(--ok-line); } 100% { box-shadow: 0 0 0 12px transparent; } }
 
 /* Palette + selected-key panel */
@@ -175,7 +177,8 @@ dialog::backdrop { background: rgb(0 0 0 / .5); }
 .mac-steps { display: grid; gap: 8px; margin: 0; padding-left: 1.6em; }
 .mac-steps li { padding: 4px 0; }
 .mac-steps li:not(.hint) { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 6px 6px 6px 12px; border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--surface-2); }
-input[type=number] { font: inherit; width: 7em; min-height: 52px; padding: 8px 12px; border-radius: var(--radius-sm); border: 2px solid var(--line-strong); background: var(--surface); color: var(--fg); }
+input[type=number], input[type=text] { font: inherit; width: 7em; min-height: 52px; padding: 8px 12px; border-radius: var(--radius-sm); border: 2px solid var(--line-strong); background: var(--surface); color: var(--fg); }
+input[type=text] { width: 12em; max-width: 100%; }
 
 @media (max-width: 1023px) {
   .split { grid-template-columns: 1fr; }

@@ -1,10 +1,14 @@
-// ---- Macro pad configurator: Oryx-style editor, live over VIA/WebHID (see via.js) ----
+// ---- Macro pad configurator: Oryx-style editor (see via.js) ----
+// Every edit changes only the draft (kept in localStorage, see configs.js). "Apply to pad" writes the
+// difference between draft and pad over VIA/WebHID. Drafts can be saved under a name and loaded later.
 (function () {
   'use strict';
   const $ = (id) => document.getElementById(id);
   const ROWS = ['top row', 'middle row', 'bottom row'];
   const L = VIA.LAYOUT;
-  const st = { via: null, busy: false, layers: 1, layer: 0, codes: [], sel: null, cat: 'shortcuts', macros: [], macroSize: 0, edit: null };
+  const store = window.localStorage;
+  // draft / pad: { layers, macros } (pad null while not connected); macroSize known only when connected.
+  const st = { via: null, pad: null, macroSize: 0, draft: null, busy: false, layer: 0, sel: null, cat: 'shortcuts', edit: null };
   const HINTS = {
     shortcuts: 'Shortcuts for German Word. Click one to put it on the selected key.',
     keys: 'A single key. "(leer)" makes the key do nothing.',
@@ -31,13 +35,15 @@
       el.append(b);
     }
   }
-  const code = (layer, k) => st.codes[layer][L.indexOf(k)];
+  const code = (layer, k) => st.draft.layers[layer][L.indexOf(k)];
+  const onPad = (layer, k) => !st.pad || !st.pad.layers[layer] || st.pad.layers[layer][L.indexOf(k)] === code(layer, k);
   // What the key really does on this layer: transparent keys fall through to the layers below.
   function effective(layer, k) {
     for (let l = layer; l >= 0; l--) if (code(l, k) !== VIA.QK.TRNS) return { code: code(l, k), from: l };
     return { code: 0, from: 0 };
   }
   const where = (k, layer = st.layer) => 'Layer ' + (layer + 1) + ', ' + ROWS[k.row] + ', key ' + (k.x + 1);
+  const clone = (layout) => JSON.parse(JSON.stringify(layout));
   async function busy(fn) {
     if (st.busy) return;
     st.busy = true;
@@ -47,7 +53,7 @@
   function lost(e) {
     console.warn('[configurator]', e);
     disconnect();
-    status('Lost contact with the pad (' + e.message + '). Unplug it, plug it in again and click "Connect".', 'err');
+    status('Lost contact with the pad (' + e.message + '). Your changes are still here. Unplug the pad, plug it in again and click "Apply to pad".', 'err');
   }
   // Left/Right/Home/End on a tablist, as in the ARIA tabs pattern (activates on focus).
   function tablistKeys(list) {
@@ -62,11 +68,30 @@
     });
   }
 
+  // ---- Draft: every change goes through setDraft, which keeps it across reloads ----
+  function setDraft(layout) {
+    st.draft = layout;
+    st.layer = Math.min(st.layer, layout.layers.length - 1);
+    try { CONFIGS.setDraft(store, layout); } catch (e) { status('Could not keep the changes in this browser: ' + e.message, 'err'); }
+    renderAll();
+  }
+  // Replace the whole draft, with Undo back to what was there.
+  function replaceDraft(layout, text) {
+    const before = st.draft;
+    setDraft(layout);
+    status(text, 'ok', { label: 'Undo', run: () => { setDraft(before); status('Undone.', 'ok'); } });
+  }
+  // null when nothing is connected; {error} when the macros do not fit on the pad.
+  function pending() {
+    if (!st.pad) return null;
+    try { return VIA.diffLayout(st.pad, st.draft, st.macroSize); } catch (e) { return { error: e.message }; }
+  }
+
   // ---- Rendering ----
   function renderLayers() {
     const box = $('via-layers');
     box.textContent = '';
-    for (let l = 0; l < st.layers; l++) {
+    for (let l = 0; l < st.draft.layers.length; l++) {
       const b = document.createElement('button');
       b.type = 'button'; b.setAttribute('role', 'tab');
       b.setAttribute('aria-selected', String(l === st.layer));
@@ -94,13 +119,14 @@
       b.dataset.row = k.row;
       b.classList.toggle('trns', c === VIA.QK.TRNS);
       b.classList.toggle('layerkey', !!VIA.layerKey(eff.code));
+      b.classList.toggle('changed', !onPad(st.layer, k));
       b.style.gridColumn = (k.x + 1) + ' / span ' + k.w;
       b.style.gridRow = k.y + 1;
       b.tabIndex = (st.sel ? st.sel === k : i === 0) ? 0 : -1; // roving tabindex: one tab stop for the pad
       b.setAttribute('aria-pressed', String(st.sel === k));
       const name = VIA.label(eff.code);
       const sub = c === VIA.QK.TRNS ? 'as on layer ' + (eff.from + 1) : VIA.combo(eff.code);
-      b.setAttribute('aria-label', name + ', ' + sub + ', ' + ROWS[k.row]);
+      b.setAttribute('aria-label', name + ', ' + sub + ', ' + ROWS[k.row] + (onPad(st.layer, k) ? '' : ', not on the pad yet'));
       const strong = document.createElement('span');
       strong.lang = 'de'; // German key names: lets the browser hyphenate "Unterstrichen" on narrow screens
       strong.textContent = name;
@@ -146,11 +172,12 @@
   }
 
   function renderTiles() {
+    const macros = st.draft.macros;
     document.querySelectorAll('#via-cats [role=tab]').forEach((t) => {
       const on = t.dataset.cat === st.cat;
       t.setAttribute('aria-selected', String(on));
       t.tabIndex = on ? 0 : -1;
-      t.hidden = t.dataset.cat === 'macros' && !st.macros.length;
+      t.hidden = t.dataset.cat === 'macros' && !macros.length;
     });
     $('via-cat-hint').textContent = (st.sel ? '' : 'First click a key on the pad. ') + HINTS[st.cat];
     $('via-combo').hidden = st.cat !== 'combo';
@@ -161,7 +188,7 @@
     box.textContent = '';
     if (st.cat === 'combo') return;
     const current = st.sel ? code(st.layer, st.sel) : null;
-    VIA.catalog(st.layers, st.macros.length).filter((t) => t.cat === st.cat).forEach((t) => {
+    VIA.catalog(st.draft.layers.length, macros.length).filter((t) => t.cat === st.cat).forEach((t) => {
       const b = document.createElement('button');
       b.type = 'button'; b.className = 'tile';
       b.disabled = !st.sel;
@@ -170,14 +197,33 @@
       name.lang = 'de';
       name.textContent = t.label;
       const small = document.createElement('small');
-      small.textContent = st.cat === 'macros' ? VIA.describeMacro(st.macros[t.code - VIA.QK.MACRO]) : VIA.combo(t.code);
+      small.textContent = st.cat === 'macros' ? VIA.describeMacro(macros[t.code - VIA.QK.MACRO]) : VIA.combo(t.code);
       b.append(name, small);
       b.addEventListener('click', () => assign(t.code));
       box.append(b);
     });
   }
 
-  function renderAll() { renderLayers(); renderPad(); renderPanel(); renderTiles(); }
+  function renderConfigs() {
+    const sel = $('via-config');
+    const keep = sel.value;
+    sel.textContent = '';
+    sel.add(new Option('Choose a saved config…', ''));
+    let names = [];
+    try { names = CONFIGS.list(store); } catch (e) { status(e.message, 'err'); }
+    names.forEach((n) => sel.add(new Option(n, n)));
+    sel.value = names.includes(keep) ? keep : '';
+    $('via-delete').disabled = !sel.value;
+  }
+
+  function renderApply() {
+    const btn = $('via-apply');
+    const d = pending();
+    btn.disabled = !navigator.hid || (d && !d.error && !d.count);
+    btn.textContent = !d ? 'Connect and apply to pad' : d.error ? 'Apply to pad' : d.count ? 'Apply to pad (' + d.count + ' change' + (d.count > 1 ? 's' : '') + ')' : 'Pad is up to date';
+  }
+
+  function renderAll() { renderLayers(); renderPad(); renderPanel(); renderTiles(); renderApply(); }
 
   function select(k) {
     st.sel = k;
@@ -185,42 +231,70 @@
     status('');
   }
 
-  // ---- Writing keys ----
-  async function write(layer, k, c) {
-    await st.via.setKey(k.row, k.col, c, layer);
-    const back = await st.via.getKey(k.row, k.col, layer);
-    st.codes[layer][L.indexOf(k)] = back;
-    if (back !== c) throw new Error('the pad did not keep the change');
+  function showWorkspace() {
+    $('via-welcome').hidden = true;
+    $('via-workspace').hidden = false;
+    renderConfigs();
+    renderAll();
   }
 
+  // ---- Editing (draft only) ----
   function assign(c) {
-    if (!st.via || !st.sel) return;
+    if (!st.sel) return;
     const k = st.sel; const layer = st.layer; const before = code(layer, k);
     if (c === before) return status('This key already does "' + VIA.label(c) + '".');
-    return busy(async () => {
-      try { await write(layer, k, c); } catch (e) { return lost(e); }
-      renderAll();
-      $('via-pad').querySelector('[data-i="' + L.indexOf(k) + '"]').classList.add('flash');
-      status('Saved. ' + where(k, layer) + ' now does "' + VIA.label(c) + '" (' + VIA.combo(c) + ').', 'ok', {
-        label: 'Undo',
-        run: () => busy(async () => {
-          try { await write(layer, k, before); } catch (e) { return lost(e); }
-          renderAll();
-          status('Undone. The key does "' + VIA.label(before) + '" again.', 'ok');
-        }),
-      });
+    const set = (v) => { const d = clone(st.draft); d.layers[layer][L.indexOf(k)] = v; setDraft(d); };
+    set(c);
+    $('via-pad').querySelector('[data-i="' + L.indexOf(k) + '"]').classList.add('flash');
+    status(where(k, layer) + ' now does "' + VIA.label(c) + '" (' + VIA.combo(c) + '). Click "Apply to pad" to send it.', 'ok', {
+      label: 'Undo',
+      run: () => { set(before); status('Undone. The key does "' + VIA.label(before) + '" again.', 'ok'); },
     });
   }
 
-  // ---- Connect / disconnect ----
+  // ---- Pad: connect, apply, disconnect ----
+  function write(layer, i, c) {
+    return st.via.setKey(L[i].row, L[i].col, c, layer).then(() => st.via.getKey(L[i].row, L[i].col, layer)).then((back) => {
+      st.pad.layers[layer][i] = back;
+      if (back !== c) throw new Error('the pad did not keep the change');
+    });
+  }
+
   function disconnect() {
-    st.via = null; st.sel = null;
+    st.via = null; st.pad = null; st.macroSize = 0;
     $('via-conn').textContent = 'Not connected';
     $('via-conn').classList.remove('on');
-    $('via-welcome').hidden = false;
-    $('via-workspace').hidden = true;
     $('via-boot').disabled = true;
     if ($('via-macro-dialog').open) $('via-macro-dialog').close();
+    if (st.draft) renderAll();
+  }
+
+  // Reads the whole pad. Without a kept draft, the pad's contents become the draft.
+  async function openPad() {
+    const via = await VIA.Via.request();
+    status('Reading the keys…');
+    await via.open();
+    const layers = Math.min(8, Math.max(1, await via.layerCount().catch(() => 1)));
+    const pad = { layers: [], macros: [] };
+    for (let l = 0; l < layers; l++) {
+      const row = [];
+      for (const k of L) row.push(await via.getKey(k.row, k.col, l));
+      pad.layers.push(row);
+    }
+    const count = await via.macroCount().catch(() => 0);
+    st.macroSize = count ? await via.macroSize() : 0;
+    pad.macros = count && st.macroSize ? VIA.decodeMacros(await via.readMacros(st.macroSize), count) : [];
+    st.via = via; st.pad = pad;
+    $('via-conn').textContent = 'Connected';
+    $('via-conn').classList.add('on');
+    $('via-boot').disabled = false;
+    if (!st.draft) setDraft(clone(pad));
+    showWorkspace();
+  }
+
+  function connectFailed(e) {
+    if (e.name === 'NotFoundError') status('No pad was chosen. Check that the macro pad is plugged in (normally, not in update mode), then try again.', 'warn');
+    else status('Could not connect: ' + e.message + ' Unplug the pad, plug it in again and try again.', 'err');
   }
 
   function connect() {
@@ -228,40 +302,61 @@
     return busy(async () => {
       btn.setAttribute('aria-busy', 'true'); btn.disabled = true;
       try {
-        const via = await VIA.Via.request();
-        status('Reading the keys…');
-        await via.open();
-        st.layers = Math.min(8, Math.max(1, await via.layerCount().catch(() => 1)));
-        st.codes = [];
-        for (let l = 0; l < st.layers; l++) {
-          const row = [];
-          for (const k of L) row.push(await via.getKey(k.row, k.col, l));
-          st.codes.push(row);
-        }
-        const count = await via.macroCount().catch(() => 0);
-        st.macroSize = count ? await via.macroSize() : 0;
-        st.macros = count && st.macroSize ? VIA.decodeMacros(await via.readMacros(st.macroSize), count) : [];
-        st.via = via; st.layer = 0; st.sel = null;
-        $('via-conn').textContent = 'Connected';
-        $('via-conn').classList.add('on');
-        $('via-welcome').hidden = true;
-        $('via-workspace').hidden = false;
-        $('via-boot').disabled = false;
-        renderAll();
-        status('Connected. Click the key you want to change.', 'ok');
+        await openPad();
+        const d = pending();
+        status(d.count ? 'Connected. Your changes differ from the pad in ' + d.count + ' place(s). Click "Apply to pad" to send them.'
+          : 'Connected. The pad does what you see. Click the key you want to change.', 'ok');
         $('via-pad').querySelector('button').focus();
-      } catch (e) {
-        if (e.name === 'NotFoundError') status('No pad was chosen. Check that the macro pad is plugged in (normally, not in update mode), then try again.', 'warn');
-        else status('Could not connect: ' + e.message + ' Unplug the pad, plug it in again and try again.', 'err');
-      } finally {
-        btn.removeAttribute('aria-busy'); btn.disabled = false;
+      } catch (e) { connectFailed(e); } finally {
+        btn.removeAttribute('aria-busy'); btn.disabled = !navigator.hid;
       }
     });
   }
 
-  // ---- Export / import ----
+  function apply() {
+    return busy(async () => {
+      if (!st.via) { try { await openPad(); } catch (e) { return connectFailed(e); } }
+      const d = pending();
+      if (d.error) return status(d.error, 'err');
+      if (!d.count) { renderAll(); return status('The pad already does what you see. Nothing to send.', 'ok'); }
+      try {
+        for (const [l, i, c] of d.keys) { status('Writing… ' + where(L[i], l)); await write(l, i, c); }
+        if (d.macroBuf) { status('Writing the macros…'); await st.via.writeMacros(d.macroBuf); st.pad.macros = VIA.decodeMacros(await st.via.readMacros(st.macroSize), st.pad.macros.length); }
+      } catch (e) { return lost(e); }
+      renderAll();
+      status('Applied ' + d.count + ' change(s) to the pad.' + (d.skippedLayers ? ' The pad has fewer layers: ' + d.skippedLayers + ' layer(s) were left out.' : ''), 'ok');
+    });
+  }
+
+  // ---- Saved configs ----
+  function saveConfig() {
+    const name = $('via-name').value.trim() || $('via-config').value;
+    try { CONFIGS.save(store, name, st.draft); } catch (e) { return status(e.message, 'err'); }
+    renderConfigs();
+    $('via-config').value = name.trim();
+    $('via-delete').disabled = false;
+    $('via-name').value = '';
+    status('Saved as "' + name + '". Choose it under "Saved configs" to use it again.', 'ok');
+  }
+  function loadConfig(name) {
+    $('via-delete').disabled = !name;
+    if (!name) return;
+    let lay;
+    try { lay = CONFIGS.load(store, name); } catch (e) { return status(e.message, 'err'); }
+    replaceDraft(lay, 'Opened "' + name + '". ' + (st.pad ? 'Click "Apply to pad" to send it.' : 'Connect the pad to apply it.'));
+  }
+  function deleteConfig() {
+    const name = $('via-config').value;
+    if (!name) return;
+    let lay;
+    try { lay = CONFIGS.load(store, name); CONFIGS.remove(store, name); } catch (e) { return status(e.message, 'err'); }
+    renderConfigs();
+    status('Deleted "' + name + '".', 'ok', { label: 'Undo', run: () => { CONFIGS.save(store, name, lay); renderConfigs(); status('Restored "' + name + '".', 'ok'); } });
+  }
+
+  // ---- Export / import files ----
   function exportFile() {
-    const json = JSON.stringify(VIA.exportLayout(st.codes, st.macros), null, 1);
+    const json = JSON.stringify(VIA.exportLayout(st.draft.layers, st.draft.macros), null, 1);
     const a = document.createElement('a');
     a.href = URL.createObjectURL(new Blob([json], { type: 'application/json' }));
     a.download = 'h3a-macropad-layout.json';
@@ -271,34 +366,15 @@
   }
 
   async function importFile(file) {
-    if (!file || !st.via) return;
+    if (!file) return;
     let lay;
     try { lay = VIA.parseLayout(JSON.parse(await file.text())); } catch (e) {
       return status('Cannot use "' + file.name + '": ' + (e instanceof SyntaxError ? 'it is not a layout file.' : e.message), 'err');
     }
-    const changes = [];
-    lay.layers.slice(0, st.layers).forEach((row, l) => row.forEach((c, i) => { if (c !== st.codes[l][i]) changes.push([l, L[i], c]); }));
-    const macros = st.macros.map((m, i) => lay.macros[i] || []);
-    let macroBuf = null;
-    if (st.macros.length && JSON.stringify(macros) !== JSON.stringify(st.macros)) {
-      try { macroBuf = VIA.encodeMacros(macros, st.macroSize); } catch (e) { return status(e.message, 'err'); }
-    }
-    if (!changes.length && !macroBuf) return status('"' + file.name + '" is the same as what is on the pad. Nothing to do.', 'ok');
-    const extra = lay.layers.length > st.layers ? ' Layers above ' + st.layers + ' in the file are skipped.' : '';
-    status('"' + file.name + '" changes ' + changes.length + ' key(s)' + (macroBuf ? ' and the macros' : '') + '.' + extra, 'warn', {
-      label: 'Apply to the pad',
-      run: () => busy(async () => {
-        try {
-          for (const [l, k, c] of changes) { status('Writing… ' + where(k, l)); await write(l, k, c); }
-          if (macroBuf) { await st.via.writeMacros(macroBuf); st.macros = VIA.decodeMacros(await st.via.readMacros(st.macroSize), st.macros.length); }
-        } catch (e) { return lost(e); }
-        renderAll();
-        status('Loaded "' + file.name + '" onto the pad.', 'ok');
-      }),
-    });
+    replaceDraft(lay, 'Loaded "' + file.name + '". ' + (st.pad ? 'Click "Apply to pad" to send it.' : 'Connect the pad to apply it.'));
   }
 
-  // ---- Macro editor (dialog) ----
+  // ---- Macro editor (dialog), edits the draft's macros ----
   const mods = (prefix) => ['ctrl', 'shift', 'alt', 'gui'].filter((m) => $(prefix + m) && $(prefix + m).checked);
   function renderMacroDialog() {
     const which = +$('mac-which').value;
@@ -318,12 +394,14 @@
     });
     if (!st.edit[which].length) { const li = document.createElement('li'); li.className = 'hint'; li.textContent = 'No steps yet. Add a key below.'; list.append(li); }
     const used = st.edit.reduce((n, m) => n + VIA.encodeMacro(m).length + 1, 0);
-    $('mac-size').textContent = 'Space used on the pad: ' + used + ' of ' + st.macroSize + ' bytes.';
-    $('mac-err').textContent = used > st.macroSize ? 'The macros are too long. Remove some steps.' : '';
-    $('mac-save').disabled = used > st.macroSize;
+    const tooLong = st.macroSize && used > st.macroSize;
+    $('mac-size').textContent = st.macroSize ? 'Space used on the pad: ' + used + ' of ' + st.macroSize + ' bytes.'
+      : 'Space used: ' + used + ' bytes. The pad checks the size when you apply.';
+    $('mac-err').textContent = tooLong ? 'The macros are too long. Remove some steps.' : '';
+    $('mac-save').disabled = tooLong;
   }
   function openMacros() {
-    st.edit = st.macros.map((m) => m.map((s) => ({ ...s, mods: s.mods && [...s.mods] })));
+    st.edit = clone(st.draft.macros);
     const sel = $('mac-which');
     sel.textContent = '';
     st.edit.forEach((_, i) => sel.add(new Option('', i)));
@@ -331,31 +409,20 @@
     $('via-macro-dialog').showModal();
   }
   function saveMacros() {
-    let buf;
-    try { buf = VIA.encodeMacros(st.edit, st.macroSize); } catch (e) { $('mac-err').textContent = e.message; return; }
-    const btn = $('mac-save');
-    return busy(async () => {
-      btn.setAttribute('aria-busy', 'true'); btn.disabled = true; btn.textContent = 'Saving…';
-      try {
-        await st.via.writeMacros(buf);
-        st.macros = VIA.decodeMacros(await st.via.readMacros(st.macroSize), st.macros.length);
-        $('via-macro-dialog').close();
-        renderTiles();
-        status('Macros saved on the pad.', 'ok');
-      } catch (e) { $('via-macro-dialog').close(); lost(e); } finally {
-        btn.removeAttribute('aria-busy'); btn.disabled = false; btn.textContent = 'Save macros to the pad';
-      }
-    });
+    setDraft({ layers: st.draft.layers, macros: st.edit });
+    $('via-macro-dialog').close();
+    status('Macros changed. Click "Apply to pad" to send them.', 'ok');
   }
 
   // ---- Wiring ----
-  if (!window.isSecureContext || !navigator.hid) {
-    $('via-connect').disabled = true;
-    status('Changing keys needs Chrome or Edge on a computer, with the page opened over https or localhost.', 'warn');
-    return;
-  }
   VIA.KEYS.forEach(([l]) => { $('via-key').add(new Option(l, l)); $('mac-key').add(new Option(l, l)); });
+  st.draft = CONFIGS.getDraft(store);
   $('via-connect').addEventListener('click', connect);
+  $('via-offline').addEventListener('click', () => { if (!st.draft) setDraft(VIA.defaultLayout()); showWorkspace(); status('Your changes stay here until you click "Apply to pad".'); });
+  $('via-apply').addEventListener('click', apply);
+  $('via-config').addEventListener('change', (e) => loadConfig(e.target.value));
+  $('via-save').addEventListener('click', saveConfig);
+  $('via-delete').addEventListener('click', deleteConfig);
   $('via-cats').addEventListener('click', (e) => { const t = e.target.closest('[role=tab]'); if (t) { st.cat = t.dataset.cat; renderTiles(); } });
   tablistKeys($('via-cats'));
   tablistKeys($('via-layers'));
@@ -379,8 +446,13 @@
     status('The pad is now in update mode (a drive called RPI-RP2 appears). Continue with "Update firmware".', 'ok');
     location.hash = '#firmware';
   }));
-  if (navigator.hid.addEventListener) navigator.hid.addEventListener('disconnect', (e) => {
-    if (st.via && e.device === st.via.device) { disconnect(); status('The pad was unplugged. Plug it in and click "Connect" again.', 'warn'); }
-  });
   window.__configurator = st; // for tests / debugging
+  if (!window.isSecureContext || !navigator.hid) {
+    $('via-connect').disabled = true;
+    status('Sending changes to the pad needs Chrome, Edge or the desktop app, with the page opened over https or localhost. You can still edit and save configs.', 'warn');
+    return;
+  }
+  if (navigator.hid.addEventListener) navigator.hid.addEventListener('disconnect', (e) => {
+    if (st.via && e.device === st.via.device) { disconnect(); status('The pad was unplugged. Your changes are still here. Plug it in and click "Apply to pad".', 'warn'); }
+  });
 })();
