@@ -16,7 +16,8 @@ Legend used in this file:
 
 | File | Purpose |
 |---|---|
-| `index.html`, `style.css`, `app.js` | The page: pick firmware → BOOTSEL instructions → install |
+| `index.html`, `style.css`, `flasher.js` | The page: pick firmware → BOOTSEL instructions → install |
+| `configurator.js` | "Configure keys" tab: macro pad key editor over VIA/WebHID |
 | `uf2.js` | UF2 parser/validator (browser + Node) |
 | `picoboot.js` | WebUSB driver for the RP2040 bootrom's PICOBOOT interface |
 | `files.js` | Node only: maps URL paths to files; `/firmware/*` is served from `bootable/` (used by `test/serve.js` and the desktop app) |
