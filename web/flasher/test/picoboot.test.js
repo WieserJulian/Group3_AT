@@ -107,7 +107,7 @@ test('command packet layout matches struct picoboot_cmd (picoboot.h)', () => {
 });
 
 test('flashes the H3A firmware into the mock bootrom, verifies and reboots', async () => {
-  const fw = new Uint8Array(fs.readFileSync(path.join(__dirname, '..', 'firmware', 'h3a_default.uf2')));
+  const fw = new Uint8Array(fs.readFileSync(path.join(require('../files.js').FIRMWARE_DIR, 'h3a_default.uf2')));
   const parsed = UF2.parse(fw);
   const sectors = UF2.toSectors(parsed.pages);
   const dev = new MockPico();

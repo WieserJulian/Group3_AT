@@ -19,14 +19,15 @@ Legend used in this file:
 | `index.html`, `style.css`, `app.js` | The page: pick firmware → BOOTSEL instructions → install |
 | `uf2.js` | UF2 parser/validator (browser + Node) |
 | `picoboot.js` | WebUSB driver for the RP2040 bootrom's PICOBOOT interface |
-| `firmware/firmware.json` | List of bundled firmware shown on the page |
-| `firmware/h3a_macro_via.uf2` | Macro pad, QMK `h3a_macro` keymap `via` (foil/hand-wiring pin map), built 2026-12-02 with the `qmk_cli` Docker image, sha256 `ae3e670b…6ef6`. Pre-selected. |
-| `firmware/h3a_default.uf2` | Copy of `bootable/h3a_default.uf2` (byte-identical, sha256 `ac3feaa8…e9ca`) |
+| `files.js` | Node only: maps URL paths to files; `/firmware/*` is served from `bootable/` (used by `test/serve.js` and the desktop app) |
+| `bootable/firmware.json` | List of bundled firmware shown on the page |
+| `bootable/h3a_macro_via.uf2` | Macro pad, QMK `h3a_macro` keymap `via` (foil/hand-wiring pin map), built 2026-12-02 with the `qmk_cli` Docker image, sha256 `ae3e670b…6ef6`. Pre-selected. |
+| `bootable/h3a_default.uf2` | One-handed keyboard default, sha256 `ac3feaa8…e9ca` |
 | `test/` | Node unit tests, headless-Chromium smoke test, tiny static server |
 
 ## How it works
 
-1. **Choose firmware**: a bundled file (fetched relative to the page from `firmware/`) or the
+1. **Choose firmware**: a bundled file (fetched relative to the page from `firmware/`, which the server maps to `bootable/`) or the
    user's own `.uf2` (file picker or drag and drop).
 2. **Validate** before anything is written (`uf2.js`): size is a multiple of 512, every block
    has the magics `0x0A324655` / `0x9E5D5157` / `0x0AB16F30`, and the RP2040 family ID
@@ -147,12 +148,13 @@ bundled-firmware `fetch` would fail too). Serve the folder over `http://localhos
 
 ```sh
 cd web/flasher
-node test/serve.js 8000          # or: python3 -m http.server 8000
+node test/serve.js 8000          # serves the page plus /firmware/ from bootable/
 # open http://localhost:8000/ in Chrome or Edge
 ```
 
-For other people, host the folder on any HTTPS static host (e.g. GitHub Pages). No
-server-side code is needed.
+For other people, host the folder on any HTTPS static host (e.g. GitHub Pages) after copying
+`bootable/` to `firmware/` next to `index.html`. No server-side code is needed. Or ship the
+desktop app (`web/desktop/`).
 
 ## Tests
 
@@ -164,7 +166,7 @@ node test/browser.check.js       # headless Chromium via Playwright (15 checks)
 
 What the browser check covers: page renders with no console errors/warnings or failed
 requests; bundled firmware loads and validates; feature detection matches the browser; the
-download is byte-identical to `firmware/h3a_default.uf2`; invalid files (bad size, bad magic,
+download is byte-identical to `bootable/h3a_default.uf2`; invalid files (bad size, bad magic,
 RP2350 image) show an error and disable install buttons; the drive route writes the exact
 bytes to a **fake** `RPI-RP2` directory handle; cancelling the WebUSB chooser shows a
 friendly message; with FSA and WebUSB removed, the page defaults to download.
@@ -172,8 +174,8 @@ friendly message; with FSA and WebUSB removed, the page defaults to download.
 
 ## Swap in another firmware (e.g. macro pad)
 
-1. Build the `.uf2` (QMK: `qmk compile ...`), copy it into `web/flasher/firmware/`.
-2. Add an entry to `firmware/firmware.json`:
+1. Build the `.uf2` (QMK: `qmk compile ...`), copy it into `bootable/`.
+2. Add an entry to `bootable/firmware.json`:
    ```json
    { "file": "macropad.uf2", "name": "Macro pad", "description": "Default layout" }
    ```
@@ -220,7 +222,7 @@ WebHID needs no driver on Windows. Keys are offered with German (QWERTZ) labels,
 **[verified: `test/via.test.js` and `test/browser.check.js` against a mock pad in headless Chromium 159; real pad unverified]**
 
 Bundling the macro pad firmware: build it (see the keyboard readme or the `firmware` GitHub workflow), copy the
-`.uf2` into `firmware/` and add an entry to `firmware/firmware.json`.
+`.uf2` into `bootable/` and add an entry to `bootable/firmware.json`.
 
 ## Hardware test checklist (not done yet)
 

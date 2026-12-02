@@ -11,7 +11,7 @@ const path = require('path');
 const { chromium } = require('playwright');
 const { start } = require('./serve.js');
 
-const FW = fs.readFileSync(path.join(__dirname, '..', 'firmware', 'h3a_macro_via.uf2'));
+const FW = fs.readFileSync(path.join(require('../files.js').FIRMWARE_DIR, 'h3a_macro_via.uf2'));
 const SHOTS = process.env.SHOT_DIR || os.tmpdir(); // screenshots for a quick visual check
 const sha = (b) => crypto.createHash('sha256').update(b).digest('hex');
 

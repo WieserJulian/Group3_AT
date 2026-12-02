@@ -5,7 +5,7 @@ const fs = require('fs');
 const path = require('path');
 const UF2 = require('../uf2.js');
 
-const FW = fs.readFileSync(path.join(__dirname, '..', 'firmware', 'h3a_default.uf2'));
+const FW = fs.readFileSync(path.join(require('../files.js').FIRMWARE_DIR, 'h3a_default.uf2'));
 const bytes = () => new Uint8Array(FW); // fresh copy each time
 
 test('bundled H3A firmware is a valid RP2040 UF2', () => {

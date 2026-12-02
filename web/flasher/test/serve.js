@@ -4,17 +4,15 @@
 const http = require('http');
 const fs = require('fs');
 const path = require('path');
+const { resolveFile, PAGE_DIR } = require('../files.js');
 
-const ROOT = path.resolve(__dirname, '..');
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css',
   '.json': 'application/json', '.uf2': 'application/octet-stream', '.md': 'text/markdown' };
 
 function start(port = 8000) {
   const server = http.createServer((req, res) => {
-    const urlPath = decodeURIComponent(new URL(req.url, 'http://x').pathname);
-    let file = path.join(ROOT, urlPath);
-    if (!file.startsWith(ROOT)) { res.writeHead(403); return res.end(); }
-    if (urlPath.endsWith('/')) file = path.join(file, 'index.html');
+    const file = resolveFile(new URL(req.url, 'http://x').pathname);
+    if (!file) { res.writeHead(403); return res.end(); }
     fs.readFile(file, (err, data) => {
       if (err) { res.writeHead(404); return res.end('not found'); }
       res.writeHead(200, { 'Content-Type': TYPES[path.extname(file)] || 'application/octet-stream' });
@@ -26,6 +24,6 @@ function start(port = 8000) {
 
 if (require.main === module) {
   const port = Number(process.argv[2]) || 8000;
-  start(port).then(() => console.log(`Serving ${ROOT} at http://localhost:${port}/`));
+  start(port).then(() => console.log(`Serving ${PAGE_DIR} at http://localhost:${port}/`));
 }
 module.exports = { start };
