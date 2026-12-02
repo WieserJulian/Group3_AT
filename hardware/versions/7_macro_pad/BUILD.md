@@ -4,7 +4,7 @@
 
 | # | File | Qty | Orientation | Settings (PLA) |
 |---|------|-----|-------------|----------------|
-| 0 | `choc_v1_cap_fit_0.00 … 0.20.stl` | 1 each | top on the bed, legs up | 0.12 mm layers, 100 % infill |
+| 0 | `../../common/keycaps/choc_v1_cap_fit_0.00 … 0.20.stl` | 1 each | top on the bed, legs up | 0.12 mm layers, 100 % infill |
 | 1 | `H3A_MacroCase_5x3.stl` (134 x 86 x 13.2) | 1 | **plate on the bed**, open bottom up – no supports | 0.2 mm, 3 walls, 20 % infill |
 | 2 | `H3A_Keyguard_Macro_5x3.stl` (134 x 86 x 14.8) | 1 | **guard top on the bed**, posts up – no supports | 0.2 mm, 3 walls, 20 % infill |
 | 3 | `H3A_Keycap_1u_Choc.stl` (18 x 18) | 10 (+3 blanks for the free column) | top on the bed, legs up | 0.12 mm, 100 % infill |

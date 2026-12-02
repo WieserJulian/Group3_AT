@@ -177,7 +177,7 @@ P("Order of work: <b>1</b> print fit tests  <b>2</b> print parts  <b>3</b> check
 P("1. What to print", H2)
 story.append(tbl([
     ["", "#", "File (folder print/)", "Qty", "Orientation", "Settings (PLA)"],
-    ["[ ]", "0", "choc_v1_cap_fit_0.00 / 0.05 / 0.10 / 0.15 / 0.20.stl", "1 each", "top on the bed, legs up", "0.12 mm layers, 100 % infill"],
+    ["[ ]", "0", "../../common/keycaps/choc_v1_cap_fit_0.00 / 0.05 / 0.10 / 0.15 / 0.20.stl", "1 each", "top on the bed, legs up", "0.12 mm layers, 100 % infill"],
     ["[ ]", "1", "H3A_MacroCase_5x3.stl (134 x 86 x 11.2 mm)", "1", "plate on the bed, open bottom up, no supports", "0.2 mm, 3 walls, 20 % infill"],
     ["[ ]", "2", "H3A_Keyguard_Macro_5x3.stl (134 x 86 x 14.8 mm)", "1", "guard top on the bed, posts up, no supports", "0.2 mm, 3 walls, 20 % infill"],
     ["[ ]", "3", "H3A_Keycap_1u_Choc.stl (18 x 18 mm)", "10 (+3 blanks)", "top on the bed, legs up", "0.12 mm, 100 % infill"],
