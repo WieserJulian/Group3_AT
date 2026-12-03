@@ -12,7 +12,7 @@ A separate shortcut pad beside the main keyboard. 14 keys, no modifiers; the rig
 ## Parts
 
 - `H3A_MacroCase_5x3` – 134 x 86 x 13.2 mm (z_bot −12 for the foil PCB), open bottom, 2.4 walls, top = switch plate (1.2 mm under the keys,
-  13.8 cutouts, 2u cutout centred at x −36), D1.8 guard pilots, 12 x 4 cable notch in the back wall. Parameters
+  13.8 cutouts (none in the free right column: the Pico sits under it), 2u cutout centred at x −36), D1.8 guard pilots, 12 x 4 cable notch in the back wall. Parameters
   `cols`, `rows`, `pitch`, `z_bot`; the bottom-row cuts follow `cols`.
 - `H3A_Keyguard_Macro_5x3` – 134 x 86 x 6, 4 posts with M2 holes on the case pilots. The chamfer picks are for 5x3 only.
 - Reused: common Choc switch and 1u cap, `5_split_left/H3A_Keycap_2u_24_Choc`.

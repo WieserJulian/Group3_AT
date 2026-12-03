@@ -7,7 +7,7 @@
 | 0 | `../../common/keycaps/choc_v1_cap_fit_0.00 … 0.20.stl` | 1 each | top on the bed, legs up | 0.12 mm layers, 100 % infill |
 | 1 | `H3A_MacroCase_5x3.stl` (134 x 86 x 13.2) | 1 | **plate on the bed**, open bottom up – no supports | 0.2 mm, 3 walls, 20 % infill |
 | 2 | `H3A_Keyguard_Macro_5x3.stl` (134 x 86 x 14.8) | 1 | **guard top on the bed**, posts up – no supports | 0.2 mm, 3 walls, 20 % infill |
-| 3 | `H3A_Keycap_1u_Choc.stl` (18 x 18) | 10 (+3 blanks for the free column) | top on the bed, legs up | 0.12 mm, 100 % infill |
+| 3 | `H3A_Keycap_1u_Choc.stl` (18 x 18) | 10 | top on the bed, legs up | 0.12 mm, 100 % infill |
 | 4 | `H3A_Keycap_2u_24_Choc.stl` (42 x 18, Rückgängig) | 1 | top on the bed, legs up | 0.12 mm, 100 % infill |
 | 5 | `H3A_FoilPCB_L1_columns.stl`, `_L2_rows.stl`, `_L3_base.stl` | 1 each | bottom on the bed, foil channels up | 0.2 mm (0.12 for L1/L2 if the 0.2 mm channels come out faint) – see README "Foil PCB" |
 
@@ -21,7 +21,7 @@ Watch for elephant foot on 1 and 2 (bed face = the visible top) – it makes the
 | Part | Qty | Note |
 |------|-----|------|
 | Raspberry Pi Pico (RP2040) **without headers** | 1 | The one in hand has headers: desolder them (or cut flush). Headers do not fit the 8.7 mm cavity |
-| Kailh Choc V1 switches | 11 (+3 optional) | |
+| Kailh Choc V1 switches | 11 | |
 | 1N4148 diodes, through-hole **DO-35 glass** (not SMD 1N4148W / LL4148) | 11 | pack of 50/100; black band = cathode, points to the row wire |
 | Insulated wire 28–30 AWG (wire-wrap / Kynar) | ~2 m | columns and the 7 leads to the Pico |
 | M2 x 18 screws (self-tapping into the D1.8 pilots) | 4 | through the guard (14.8) into the case (3.2 bite) |

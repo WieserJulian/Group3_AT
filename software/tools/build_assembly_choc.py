@@ -43,8 +43,8 @@ PICO_AT = [(I3, (0.0, 27.0, -0.9))]
 REST_BOARD_AT = flat([(0, 18)])                                               # 40 x 68 board, screwed to the rest's posts
 
 # Version 7, macro pad (left hand): 5x3, rows 0-1 full, bottom row 2u Undo (centre switch between columns 0 and 1)
-# + 3 x 1u. Right column is free (KC_NO). Must match hardware/versions/7_macro_pad (case/guard outline 134 x 86).
-MACRO_1U = flat(grid((0, 0), 5, 3)[:10] + [(x, -BIG) for x in (0, BIG, 2 * BIG)])
+# + 2 x 1u. Right column is free (no switches, plate closed, Pico under it). Must match hardware/versions/7_macro_pad (case/guard outline 134 x 86).
+MACRO_1U = flat([p for p in grid((0, 0), 5, 3)[:10] if p[0] < 2 * BIG] + [(x, -BIG) for x in (0, BIG)])  # free column: no keys
 MACRO_2U = flat([(-1.5 * BIG, -BIG)])
 
 C = "hardware/common/"
