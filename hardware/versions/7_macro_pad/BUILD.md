@@ -24,8 +24,8 @@ Watch for elephant foot on 1 and 2 (bed face = the visible top) – it makes the
 | Kailh Choc V1 switches | 11 | |
 | 1N4148 diodes, through-hole **DO-35 glass** (not SMD 1N4148W / LL4148) | 11 | pack of 50/100; black band = cathode, points to the row wire |
 | Insulated wire 28–30 AWG (wire-wrap / Kynar) | ~2 m | columns and the 7 leads to the Pico |
-| M2 x 18 screws (self-tapping into the D1.8 pilots) | 4 | through the guard (14.8) into the case (3.2 bite) |
-| M2 x 12 screws (self-tapping) | 4 | foil PCB only: through the plate into L3, holds the stack in |
+| M3 x 10 cheese head (DIN 84) | 4 | keyguard: from below through the case rim into the guard posts (7.6 bite) |
+| M3 x 10 cheese head (DIN 84) | 4 | foil PCB only: from the top through the plate rim into L3, holds the stack in |
 | Raspberry Pi Pico **H** (factory headers) | 1 | foil PCB only, instead of the header-less Pico |
 | Micro-USB cable, double-sided tape or hot glue, solder, Kapton tape | | |
 
@@ -77,7 +77,7 @@ Press each key once (one at a time). After every new key it lists what is still 
 - Run `s` again after the Pico is glued down and the wires are pressed flat – gluing often makes a new short.
 - Kapton over the Pico pads and the bare row buses where they cross column wires.
 - Nothing below Z −12 (the table): lay the pad on the table, it must not rock.
-- Caps on, guard on with 4 x M2 x 18, check that no cap touches the guard.
+- Caps on, guard on: 4 x M3 x 10 from below (heads in the case corners, through the corner notches of the foil PCB), snug only. Check that no cap touches the guard.
 
 ## 6. Get the Pico ready: install the QMK firmware
 

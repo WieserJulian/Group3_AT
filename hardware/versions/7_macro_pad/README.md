@@ -12,9 +12,9 @@ A separate shortcut pad beside the main keyboard. 14 keys, no modifiers; the rig
 ## Parts
 
 - `H3A_MacroCase_5x3` – 134 x 86 x 13.2 mm (z_bot −12 for the foil PCB), open bottom, 2.4 walls, top = switch plate (1.2 mm under the keys,
-  13.8 cutouts (none in the free right column: the Pico sits under it), 2u cutout centred at x −36), D1.8 guard pilots, 12 x 4 cable notch in the back wall. Parameters
+  13.8 cutouts (none in the free right column: the Pico sits under it), 2u cutout centred at x −36), 4 x D3.4 guard screw holes at (±61.5, ±37.5), 4 x D3.4 stack screw holes at (±62.5, ±30), 12 x 4 cable notch in the back wall. Parameters
   `cols`, `rows`, `pitch`, `z_bot`; the bottom-row cuts follow `cols`.
-- `H3A_Keyguard_Macro_5x3` – 134 x 86 x 6, 4 posts with M2 holes on the case pilots. The chamfer picks are for 5x3 only.
+- `H3A_Keyguard_Macro_5x3` – 134 x 86 x 6, 4 D6 posts at (±61.5, ±37.5) with blind D2.5 pilots (8.3 deep): M3 x 10 from below through the case rim, 7.6 mm bite, guard top stays closed. The chamfer picks are for 5x3 only.
 - Reused: common Choc switch and 1u cap, `5_split_left/H3A_Keycap_2u_24_Choc`.
 - Assembly: `python software/tools/build_assembly_choc.py H3A_Choc_7_MacroPad`. Everything sits in one sub-assembly
   `H3A_MacroPad` (case, guard, 14 switches, 13 + 1 caps), placed once at the origin, so it can be dropped next to
@@ -116,9 +116,9 @@ Assembly, bottom up:
    (GND 23/28/33!).
 5. Meter check: each pad → row strip shows ~0.6 V in diode mode, and no column/row/GND pair conducts.
 6. Stack into the case (switches already clipped in): their pins pierce F1. L3 goes in last, flush with the case bottom.
-7. Turn the pad over and drive **4 x M2 x 12 self-tapping screws** from the top through the plate holes at (−58, ±30),
-   (58.5, −30) and (58.5, −14). They pass L1 (1 mm spacer rings up to the plate) and L2 and bite 5.6 mm into
-   D1.7 pilots in L3. They hold the stack in and press every pin into its foil. Snug only. Run the wiring test.
+7. Drive **4 x M3 x 10 (DIN 84)** from the top through the plate rim at (±62.5, ±30) (beside L1, outside the caps). They pass
+   L2 (D3.4) and bite 3.6 mm into D2.5 pilots in L3. They hold the stack in and press every pin into its foil. Snug only –
+   PLA strips easily. Run the wiring test. The corner notches in L1–L3 leave room for the guard screw heads and the screwdriver.
 
 ## Firmware
 
