@@ -12,7 +12,7 @@ or **B foil PCB** (no soldering). Assembly steps: `BUILD.md`, details: `README.m
 | **M3 x 10 cheese head** (DIN 84, slotted) | 4 | keyguard: from below through the case rim into the guard posts (7.6 mm bite) |
 | Micro-USB cable (data, not charge-only) | 1 | |
 | Kapton tape | | over Pico pads / bare row buses |
-| *Optional:* aluminium sheet 0.5 mm (e.g. Arcansas Glattblech 20 x 100 cm) | 1 | bottom plate, see `ALU_SHEET_PLAN.md` |
+| *Optional:* aluminium sheet 0.5 mm (e.g. Arcansas Glattblech 20 x 100 cm) | 1 | bottom plate, see `sheet_pcb/ALU_SHEET_PLAN.md` |
 | *Optional:* rubber feet, self-adhesive | 4 | under the bottom plate |
 
 ## A – hand-wired
@@ -32,7 +32,7 @@ or **B foil PCB** (no soldering). Assembly steps: `BUILD.md`, details: `README.m
 | **M3 x 10 cheese head** (DIN 84, slotted) | 4 more | from the top through the plate rim into L3, holds the layer stack in |
 | Aluminium foil | | strips ≈1.5 mm wide, laid in the 0.2 mm channels |
 
-**B2 – sheet PCB** (`ALU_SHEET_PLAN.md` section 2): like B, but instead of foil use 0.5 mm sheet (aluminium, or better brass/copper,
+**B2 – sheet PCB** (`sheet_pcb/ALU_SHEET_PLAN.md` section 2): like B, but instead of foil use 0.5 mm sheet (aluminium, or better brass/copper,
 ≈130 x 80 mm is enough) + needle/scriber, fine sandpaper, glue stick. Print `H3A_SheetPCB_L1/L2` instead of the foil L1/L2.
 
 ## Screws summary

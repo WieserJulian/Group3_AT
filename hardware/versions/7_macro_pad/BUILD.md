@@ -31,7 +31,7 @@ Watch for elephant foot on 1 and 2 (bed face = the visible top) – it makes the
 
 ## 3. Wiring order
 
-Follow the 3D layout `H3A_MacroPad_Wiring_5x3.sc` (look at it from below) and the pin table in `README.md`.
+Follow the 3D layout `wiring/H3A_MacroPad_Wiring_5x3.sc` (look at it from below) and the pin table in `README.md`.
 
 1. **Test the Pico alone** (before any soldering): flash the test sketch (section 4), touch GP22 (pin 29) to GP27 (pin 32) with a
    wire → `Fett OK` must appear. This proves the toolchain.

@@ -87,8 +87,8 @@ VARIANTS = {  # name: (folder, part swaps, dropped components, added {component:
                              REST_1U, REST_2U),
     "H3A_Choc_7_MacroPad": ("7_macro_pad", {**BASE, "H3A_Keycap_2u": V + "5_split_left/H3A_Keycap_2u_24_Choc.sc"},
                             ("H3A_Base", "H3A_ConnectorLayer", "H3A_SwitchPlate", "H3A_ControllerPod", "H3A_MCU"),
-                            {"H3A_MacroCase": (V + "7_macro_pad/H3A_MacroCase_5x3.sc", "Case", ONE),
-                             "H3A_Keyguard_Macro": (V + "7_macro_pad/H3A_Keyguard_Macro_5x3.sc", "Keyguard", ONE)},
+                            {"H3A_MacroCase": (V + "7_macro_pad/case/H3A_MacroCase_5x3.sc", "Case", ONE),
+                             "H3A_Keyguard_Macro": (V + "7_macro_pad/case/H3A_Keyguard_Macro_5x3.sc", "Keyguard", ONE)},
                             MACRO_1U, MACRO_2U, "H3A_MacroPad"),
 }
 
