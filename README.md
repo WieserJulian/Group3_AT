@@ -30,10 +30,10 @@ One key press replaces a whole Word shortcut. The pad sits beside the normal key
 
 | Area | Status |
 |---|---|
-| Macro pad: design | Ready to build: case, keyguard, keycaps, print files and three wiring options (hand-wired, foil or sheet, circuit board) |
-| Macro pad: firmware | Compiles; **not yet tested on a real pad** |
-| CustomKeyboards Setup | Web page and Windows app work in automated tests against a simulated pad; **not yet tested with a real Pico** |
-| Full QWERTZ keyboard | Planned, not built: about 50 larger keys, curved rows and a thumb cluster ([requirements](docs/REQUIREMENTS.md)) |
+| Macro pad: design | First pad built, wiring test passed. Available: case, keyguard, keycaps, print files and three wiring options (hand-wired, foil or sheet, circuit board) |
+| Macro pad: firmware | Flashed and tested on a real pad; next step is trying it with the user |
+| CustomKeyboards Setup | Web page and Windows app, tested with the pad. [Download the latest release](https://github.com/WieserJulian/Group3_AT/releases/latest) |
+| Full QWERTZ keyboard | Skipped for lack of time; the plan stays valid: about 50 larger keys, curved rows and a thumb cluster ([requirements](docs/REQUIREMENTS.md)) |
 | User feedback | The printed first layout (H3A) felt unfamiliar, so the full keyboard will keep the normal QWERTZ positions |
 
 ## Open to-dos
@@ -43,7 +43,7 @@ The full keyboard tasks (T0–T15) and their owners are in [REQUIREMENTS.md](doc
 
 **Macro pad**
 - [x] Build one pad and pass the wiring test ([build guide](hardware/versions/7_macro_pad/BUILD.md))
-- [x] Replace `bootable/ck_macro_via.uf2` with a new build (GitHub builds it on every firmware change): the current file still shows up as "H3A Macro Pad" over USB
+- [x] Replace `bootable/ck_macro_via.uf2` with a new build, so the pad shows up as "CK Macro Pad" over USB
 - [x] Flash a real Pico and test the app with the pad
 - [x] Print the circuit board 1:1 and check the fit before ordering ([checklist](hardware/versions/7_macro_pad/pcb/README.md))
 - [ ] Try the pad with the user
@@ -61,7 +61,7 @@ Skipped because of Time constraints, but the plan is still valid. The tasks are 
 **Repository**
 - [ ] Add licenses and make the repository public (T3)
 - [ ] Remove `.idea/` and the duplicate files in the main folder (T3)
-- [ ] Fix the broken part links in the macro pad assembly and foil PCB files
+- [x] Fix the broken part links in the macro pad assembly and foil PCB files
 
 ## Find your way around
 

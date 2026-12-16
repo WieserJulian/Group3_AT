@@ -24,7 +24,7 @@ Legend used in this file:
 | `picoboot.js` | WebUSB driver for the RP2040 bootrom's PICOBOOT interface |
 | `files.js` | Node only: maps URL paths to files; `/firmware/*` is served from `bootable/` (used by `test/serve.js` and the desktop app) |
 | `bootable/firmware.json` | List of bundled firmware shown on the page |
-| `bootable/ck_macro_via.uf2` | Macro pad, QMK `ck_macro` keymap `via` (foil/hand-wiring pin map), built 2026-12-02 with the `qmk_cli` Docker image, sha256 `ae3e670b…6ef6`. Pre-selected. |
+| `bootable/ck_macro_via.uf2` | Macro pad, QMK `ck_macro` keymap `via` (foil/hand-wiring pin map), built 2026-12-16 by GitHub Actions (`firmware.yml`, `qmk_cli` image), sha256 `523ff91e…4e78`. Pre-selected. |
 | `bootable/h3a_default.uf2` | One-handed keyboard default, sha256 `ac3feaa8…e9ca` |
 | `test/` | Node unit tests, headless-Chromium smoke test, tiny static server |
 
