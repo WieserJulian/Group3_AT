@@ -26,6 +26,11 @@ const { _electron: electron } = require('playwright');
     await win.click('#via-save');
     await win.waitForFunction(() => CONFIGS.list(localStorage).includes('Smoke'));
     await win.evaluate(() => CONFIGS.remove(localStorage, 'Smoke'));
+
+    await win.evaluate(() => { location.hash = '#test'; });
+    await win.waitForSelector('#test:not([hidden])');
+    await win.keyboard.press('Control+p');
+    assert.match(await win.textContent('#test-log'), /Strg\+p/);
     assert.deepStrictEqual(errors, []);
     console.log('desktop smoke check passed (' + path.basename(win.url()) + ')');
   } finally {

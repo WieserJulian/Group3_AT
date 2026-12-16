@@ -7,8 +7,9 @@
 (function (root) {
   'use strict';
 
-  const CMD = { VERSION: 0x01, GET_KEY: 0x04, SET_KEY: 0x05, BOOTLOADER: 0x0b, MACRO_COUNT: 0x0c, MACRO_SIZE: 0x0d,
+  const CMD = { VERSION: 0x01, GET_VALUE: 0x02, GET_KEY: 0x04, SET_KEY: 0x05, BOOTLOADER: 0x0b, MACRO_COUNT: 0x0c, MACRO_SIZE: 0x0d,
     MACRO_GET: 0x0e, MACRO_SET: 0x0f, LAYER_COUNT: 0x11 };
+  const VALUE_MATRIX = 0x03; // id_switch_matrix_state
   const QK = { TRNS: 0x0001, TO: 0x5200, MO: 0x5220, TG: 0x5260, MACRO: 0x7700 };
   const FILTER = { vendorId: 0xfeed, productId: 0x4835, usagePage: 0xff60, usage: 0x61 };
   const MODS = [['ctrl', 0x0100, 'Strg'], ['shift', 0x0200, 'Umschalt'], ['alt', 0x0400, 'Alt'], ['gui', 0x0800, 'Win']];
@@ -204,6 +205,15 @@
     return { keys, macroBuf, skippedLayers, count: keys.length + (macroBuf ? 1 : 0) };
   }
 
+  // Key test: switches that changed between two matrix states (one byte per row, bit = column).
+  function matrixDiff(before, after) {
+    const out = [];
+    after.forEach((bits, row) => {
+      for (let col = 0; col < 8; col++) if ((bits ^ (before[row] || 0)) >> col & 1) out.push({ row, col, down: !!(bits >> col & 1) });
+    });
+    return out;
+  }
+
   function packet(...bytes) {
     const p = new Uint8Array(32);
     p.set(bytes);
@@ -220,20 +230,29 @@
       return new Via(device);
     }
 
+    // A plugged-in pad this page may already use (allowed once in Chrome/Edge, always in the desktop app), or null.
+    static async find(hid = root.navigator && root.navigator.hid) {
+      const device = (await hid.getDevices()).find((d) => d.vendorId === FILTER.vendorId && d.productId === FILTER.productId
+        && d.collections.some((c) => c.usagePage === FILTER.usagePage && c.usage === FILTER.usage));
+      return device ? new Via(device) : null;
+    }
+
     async open() {
       if (!this.device.opened) await this.device.open();
       const v = await this.version();
       if (v < 9) throw new Error('Firmware speaks VIA protocol ' + v + ', need 9 or newer.');
+      this.protocol = v;
       return v;
     }
 
-    // Send one command and wait for the reply that echoes its id.
+    // Send one command and wait for the reply that echoes it. All bytes are compared: every open window (browser and
+    // desktop app) receives every reply, and both read the pad when it is plugged in.
     cmd(bytes, timeout = 1000) {
       return new Promise((resolve, reject) => {
         const t = setTimeout(() => { this.device.removeEventListener('inputreport', on); reject(new Error('No reply from the keyboard.')); }, timeout);
         const on = (e) => {
           const r = new Uint8Array(e.data.buffer, e.data.byteOffset, e.data.byteLength);
-          if (r[0] !== bytes[0] && r[0] !== 0xff) return;
+          if ((r[0] !== bytes[0] && r[0] !== 0xff) || bytes.some((b, i) => i && r[i] !== b)) return;
           clearTimeout(t);
           this.device.removeEventListener('inputreport', on);
           if (r[0] === 0xff) reject(new Error('The keyboard did not understand the command.'));
@@ -247,6 +266,11 @@
     async version() { const r = await this.cmd([CMD.VERSION]); return (r[1] << 8) | r[2]; }
     async getKey(row, col, layer = 0) { const r = await this.cmd([CMD.GET_KEY, layer, row, col]); return (r[4] << 8) | r[5]; }
     async setKey(row, col, code, layer = 0) { await this.cmd([CMD.SET_KEY, layer, row, col, code >> 8, code & 0xff]); }
+    // Physical switch state, one byte per row. All zero unless the firmware is built with VIA_INSECURE.
+    async matrix(rows = 3) {
+      if (this.protocol < 12) throw new Error('The firmware is too old to report its switches.'); // other reply format
+      return [...(await this.cmd([CMD.GET_VALUE, VALUE_MATRIX, 0])).subarray(3, 3 + rows)];
+    }
     async layerCount() { return (await this.cmd([CMD.LAYER_COUNT]))[1]; }
     async macroCount() { return (await this.cmd([CMD.MACRO_COUNT]))[1]; }
     async macroSize() { const r = await this.cmd([CMD.MACRO_SIZE]); return (r[1] << 8) | r[2]; }
@@ -276,7 +300,7 @@
   }
 
   const api = { Via, CMD, QK, FILTER, KEYS, PRESETS, MEDIA, LAYOUT, FORMAT, encode, decode, combo, label, layerKey, isMacro,
-    catalog, encodeMacro, decodeMacro, encodeMacros, decodeMacros, describeMacro, exportLayout, parseLayout, defaultLayout, diffLayout, packet };
+    catalog, encodeMacro, decodeMacro, encodeMacros, decodeMacros, describeMacro, exportLayout, parseLayout, defaultLayout, diffLayout, matrixDiff, packet };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.VIA = api;
 })(typeof self !== 'undefined' ? self : this);

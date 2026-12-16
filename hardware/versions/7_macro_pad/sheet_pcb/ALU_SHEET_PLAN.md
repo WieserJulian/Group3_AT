@@ -29,6 +29,7 @@ Pico H. Each net is **one piece** cut from the sheet, so there are no joints bet
 
 | What changed against the foil PCB | Foil | Sheet |
 |---|---|---|
+| Layer thickness L1 / L2 | 1.5 / 2.7 mm | 1.5 / 2.7 mm (L1 thinned from 2.0 so the switch pins stick out below it) |
 | Channel depth | 0.2 mm | **0.5 mm** (sheet flush with the surface; sand or file a piece that stands proud) |
 | Trace width | 1.5 mm | **1.8 mm**, 1.5 mm for the last 5 mm into a Pico pin |
 | Pieces | strips laid along the channel | F1: 4 column combs (C0–C3, with the pin-1 stubs) + 11 key pads; F2: 3 row strips (R0–R2) |

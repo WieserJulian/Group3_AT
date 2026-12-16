@@ -18,6 +18,7 @@ Legend used in this file:
 |---|---|
 | `index.html`, `style.css`, `flasher.js` | The page: pick firmware → BOOTSEL instructions → install |
 | `configurator.js` | "Configure keys" tab: macro pad key editor; edits a draft, "Apply to pad" writes it over VIA/WebHID |
+| `tester.js` | "Test keys" tab: log of keys received by the computer and of the pad's raw switches (VIA matrix) |
 | `configs.js` | Saved configs (named library) and the draft, in `localStorage` |
 | `uf2.js` | UF2 parser/validator (browser + Node) |
 | `picoboot.js` | WebUSB driver for the RP2040 bootrom's PICOBOOT interface |
@@ -190,8 +191,8 @@ git tag v0.1.0 && git push origin v0.1.0
 
 ```sh
 cd web/flasher
-node --test test/*.test.js       # UF2 validator, PICOBOOT driver and VIA client vs. mock devices, file resolver, saved configs (36 tests)
-node test/browser.check.js       # headless Chromium via Playwright (17 checks)
+node --test test/*.test.js       # UF2 validator, PICOBOOT driver and VIA client vs. mock devices, file resolver, saved configs (40 tests)
+node test/browser.check.js       # headless Chromium via Playwright (23 checks, six of them for the "test keys" tab against a mock pad)
 ```
 
 What the browser check covers: page renders with no console errors/warnings or failed
@@ -233,7 +234,7 @@ the pad as big keycaps, a palette of actions (Word shortcuts, letters, key combi
 keys, macros) and a "Selected key" panel. Click a key, then click an action: it changes the **draft**, with **Undo**.
 Nothing reaches the pad until **Apply to pad**, which writes only the differences (`via.js` `diffLayout`); keys not
 on the pad yet have a thick blue border. "Edit without the pad" starts from the firmware defaults (`defaultLayout`).
-Arrow keys move between pad keys; Esc deselects. Deep links: `#configure` (default) and `#firmware`.
+Arrow keys move between pad keys; Esc deselects. Deep links: `#configure` (default), `#test` and `#firmware`.
 
 - **Saved configs** (`configs.js`): "Save config" stores the draft under a name, "Saved configs" opens one again,
   "Delete" removes one (with Undo). The draft itself survives reloads. Stored in `localStorage`
@@ -259,6 +260,29 @@ WebHID needs no driver on Windows. Keys are offered with German (QWERTZ) labels,
 Bundling the macro pad firmware: build it (see the keyboard readme or the `firmware` GitHub workflow), copy the
 `.uf2` into `bootable/` and add an entry to `bootable/firmware.json`.
 
+## Key test (`tester.js`, tab "Test keys")
+
+Deep link `#test`. A log (newest first) of two sources, plus the pad drawn with each key marked "not tested" / "pressed" /
+"works" ("11 of 11 keys tested"):
+
+- **Computer**: `keydown` / `keyup` of the page, from any keyboard. While the tab is open, shortcuts are logged and
+  not carried out (`preventDefault`; Tab and Enter/Space on a focused button or link still work). "Pause" turns this off.
+- **Pad**: the raw switch matrix, read over WebHID with VIA command `0x02 0x03` (offset 0): one byte per row from reply
+  byte 3, bit = column. Needs VIA protocol 12+ and is polled about every 15 ms while the tab is visible and not paused.
+  Changes between two polls become pressed/released lines with the hold time.
+- **Autodetect**: the pad connects by itself when it is plugged in or already there at start (`Via.find`, WebHID
+  `getDevices` and `connect`). Chrome/Edge need one click on "Connect to the macro pad" first, to allow the device;
+  the desktop app does not. The open tab is not changed.
+
+The Pad source needs firmware built with `VIA_INSECURE` (`software/h3a_qmk/keyboards/h3a_macro/config.h`); without it
+QMK reports all zeros. Trade-off: any program with raw HID access can then read the pad's key state.
+The bundled `bootable/h3a_macro_via.uf2`
+(built 2026-12-16) has it; a pad with older firmware must be updated once ("Update firmware"). The Computer source works with any keyboard.
+
+Limits: OS or browser shortcuts (Windows key, Strg+W in a Chrome tab) may still act, or not be logged, by the Computer
+source. It cannot tell which keyboard sent a key. The log keeps at most 500 lines, lives only in memory (gone on reload),
+and "Save log" writes `h3a-key-log.txt`.
+
 ## Hardware test checklist (not done yet)
 
 For each OS/browser: put the Pico in BOOTSEL, open the page from `localhost`, and record:
@@ -272,6 +296,8 @@ For each OS/browser: put the Pico in BOOTSEL, open the page from `localhost`, an
 - [ ] Macro pad: a `MO(2)` key switches to layer 2 while held; a macro (e.g. Strg+A, pause, Strg+C) types correctly
 - [ ] Macro pad: save a layout file, change keys, load the file back
 - [ ] Macro pad: "Restart into update mode" brings up RPI-RP2
+- [ ] Macro pad, firmware rebuilt with `VIA_INSECURE`: press all 11 keys on the Test keys tab; expect "11 of 11 keys tested" and one pressed/released pair per press
+- [ ] Macro pad: unplug and plug in again with the Test keys tab open, in the desktop app and in Chrome; expect it to reconnect without a click
 
 ## License
 

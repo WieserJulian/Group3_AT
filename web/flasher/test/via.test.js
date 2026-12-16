@@ -21,6 +21,7 @@ function mockDevice(keymap = [[1, 2, 3, 4], [5, 6, 7, 8], [9, 0, 10, 11]]) {
       dev.sent.push([...data]);
       const r = new Uint8Array(data);
       if (r[0] === 0x01) { r[1] = 0; r[2] = 12; }
+      else if (r[0] === 0x02) r.set([0b0001, 0b1000, 0b0010], 3);
       else if (r[0] === 0x04) { const c = layers[r[1]][r[2]][r[3]]; r[4] = c >> 8; r[5] = c & 0xff; }
       else if (r[0] === 0x05) layers[r[1]][r[2]][r[3]] = (r[4] << 8) | r[5];
       else if (r[0] === 0x11) r[1] = layers.length;
@@ -76,6 +77,39 @@ test('protocol: version, get, set, bootloader against a mock keyboard', async ()
   await via.bootloader();
   assert.strictEqual(dev.sent.at(-1)[0], 0x0b);
   assert.strictEqual(dev.opened, false);
+});
+
+test('matrix: asks for the switch state, refuses the older reply format', async () => {
+  const dev = mockDevice();
+  const via = new VIA.Via(dev);
+  await via.open();
+  assert.deepStrictEqual(await via.matrix(), [1, 8, 2]);
+  assert.deepStrictEqual(dev.sent.at(-1).slice(0, 4), [0x02, 0x03, 0, 0]);
+  via.protocol = 11;
+  await assert.rejects(via.matrix(), /too old/);
+});
+
+test('matrixDiff: pressed and released switches', () => {
+  assert.deepStrictEqual(VIA.matrixDiff([0, 0, 0], [0, 0, 0]), []);
+  assert.deepStrictEqual(VIA.matrixDiff([1, 0, 0], [0, 8, 2]),
+    [{ row: 0, col: 0, down: false }, { row: 1, col: 3, down: true }, { row: 2, col: 1, down: true }]);
+});
+
+test('find: only an allowed pad with the VIA interface', async () => {
+  const dev = (productId, usagePage) => ({ vendorId: 0xfeed, productId, collections: [{ usagePage, usage: 0x61 }] });
+  const pad = dev(0x4835, 0xff60);
+  assert.strictEqual((await VIA.Via.find({ getDevices: async () => [dev(1, 0xff60), dev(0x4835, 1), pad] })).device, pad);
+  assert.strictEqual(await VIA.Via.find({ getDevices: async () => [] }), null);
+});
+
+test('replies to another window are ignored', async () => {
+  const dev = mockDevice();
+  const send = dev.sendReport;
+  dev.sendReport = async (id, data) => { // the other window asks for another key just before
+    if (data[0] === 0x04 && data[3] === 0) await send(id, VIA.packet(0x04, 0, 2, 3));
+    return send(id, data);
+  };
+  assert.strictEqual(await new VIA.Via(dev).getKey(0, 0), 1);
 });
 
 test('request uses the macro pad filter and reports a cancelled picker', async () => {

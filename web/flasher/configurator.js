@@ -270,8 +270,8 @@
   }
 
   // Reads the whole pad. Without a kept draft, the pad's contents become the draft.
-  async function openPad() {
-    const via = await VIA.Via.request();
+  async function openPad(found) {
+    const via = found || await VIA.Via.request();
     status('Reading the keys…');
     await via.open();
     const layers = Math.min(8, Math.max(1, await via.layerCount().catch(() => 1)));
@@ -295,6 +295,20 @@
   function connectFailed(e) {
     if (e.name === 'NotFoundError') status('No pad was chosen. Check that the macro pad is plugged in (normally, not in update mode), then try again.', 'warn');
     else status('Could not connect: ' + e.message + ' Unplug the pad, plug it in again and try again.', 'err');
+  }
+
+  // Plugged in, or already there when the page opens: connect without a click, keeping the tab and the focus.
+  async function autoConnect() {
+    try {
+      while (st.busy) await new Promise((r) => setTimeout(r, 200));
+      const via = !st.via && await VIA.Via.find();
+      if (!via || st.via) return;
+      await busy(() => openPad(via));
+      if (st.via !== via) return; // a click on Connect was faster
+      const d = pending();
+      status('Pad found and connected.' + (d.count ? ' Your changes differ from the pad in ' + d.count + ' place(s). Click "Apply to pad" to send them.' : ''), 'ok');
+      window.dispatchEvent(new Event('pad-found')); // tester.js
+    } catch (e) { console.warn('[configurator]', e); connectFailed(e); }
   }
 
   function connect() {
@@ -446,13 +460,18 @@
     status('The pad is now in update mode (a drive called RPI-RP2 appears). Continue with "Update firmware".', 'ok');
     location.hash = '#firmware';
   }));
-  window.__configurator = st; // for tests / debugging
+  // Shared with the "Test keys" tab (tester.js): one connection for both tabs.
+  st.connect = () => busy(openPad).finally(() => status(''));
+  st.disconnect = disconnect;
+  window.__configurator = st;
   if (!window.isSecureContext || !navigator.hid) {
     $('via-connect').disabled = true;
     status('Sending changes to the pad needs Chrome, Edge or the desktop app, with the page opened over https or localhost. You can still edit and save configs.', 'warn');
     return;
   }
-  if (navigator.hid.addEventListener) navigator.hid.addEventListener('disconnect', (e) => {
-    if (st.via && e.device === st.via.device) { disconnect(); status('The pad was unplugged. Your changes are still here. Plug it in and click "Apply to pad".', 'warn'); }
+  navigator.hid.addEventListener('connect', autoConnect);
+  autoConnect();
+  navigator.hid.addEventListener('disconnect', (e) => {
+    if (st.via && e.device === st.via.device) { disconnect(); status('The pad was unplugged. Your changes are still here. Plug it in again to continue.', 'warn'); }
   });
 })();

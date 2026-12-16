@@ -1,6 +1,6 @@
 # Generates a SolidCraft batch for the v7 "foil PCB": 3 printed layers under the switch plate, aluminium foil laid by hand.
-#   L1 (Z -3.0..-1.0)  top = foil layer F1: columns + one pad per switch pin 2. Switch pins pierce the foil.
-#   L2 (Z -5.2..-3.0)  top = foil layer F2: rows. Diodes lie in slots; anode lead up through L1 onto the pad,
+#   L1 (Z -2.5..-1.0)  top = foil layer F1: columns + one pad per switch pin 2. Switch pins pierce the foil.
+#   L2 (Z -5.2..-2.5)  top = foil layer F2: rows. Diodes lie in slots; anode lead up through L1 onto the pad,
 #                      cathode lead folded onto the row foil.
 #   L3 (z_bot..-5.2)   bottom clamp, Pico H upside down in a cut-out, header pins up through L2 and L1.
 # Foil goes in 0.2 mm deep channels. Every Pico pin pierces both layers: a pin touches only the layer that has foil there.
@@ -12,7 +12,8 @@
 import json, os, sys
 SHEET = "--sheet" in sys.argv
 
-Z_TOP, Z_12, Z_23, Z_BOT = -1.0, -3.0, -5.2, -12.0   # L1 top (switch housing bottom), L1/L2, L2/L3, table
+Z_TOP, Z_23, Z_BOT = -1.0, -5.2, -12.0   # L1 top (switch housing bottom), L2/L3, table
+Z_12 = -2.5   # L1/L2: L1 1.5 thick (was 2.0) so the 3.0 switch pins stick out further below it
 REC, W, WF, GAP = (0.5, 1.8, 1.5, 0.7) if SHEET else (0.2, 1.5, 1.5, 0.6)  # channel depth, trace width, width at the Pico, min gap
 IN1 = (121.6, 73.6)     # L1 fits inside the case's clip pocket (122 x 74, plate underside Z 0)
 IN23 = (128.8, 80.8)    # L2/L3 fit the cavity (129.2 x 81.2)

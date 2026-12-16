@@ -149,6 +149,18 @@ button.danger { color: var(--err); border-color: var(--err-line); }
 .pad .key.changed small::before { content: "not on pad yet · "; font-weight: 700; color: var(--accent); }
 @keyframes saved { 0% { box-shadow: 0 0 0 0 var(--ok-line); } 100% { box-shadow: 0 0 0 12px transparent; } }
 
+/* Test keys */
+.pad div.key { display: flex; align-items: center; justify-content: center; font-weight: 600; }
+.pad .key.tested { border-width: 4px; }
+.pad .key.tested::after { content: "\2713"; position: absolute; top: 4px; right: 10px; font-weight: 700; }
+.pad .key.down, .pad .key.down small { background: var(--accent); color: var(--on-accent); }
+.log { max-height: 480px; overflow: auto; padding: 0 20px 12px; }
+.log table { width: 100%; border-collapse: collapse; font-size: 1rem; font-variant-numeric: tabular-nums; }
+.log th { position: sticky; top: 0; background: var(--surface); }
+.log th, .log td { padding: 8px 12px 8px 0; text-align: left; border-bottom: 1px solid var(--line); vertical-align: top; }
+.log td:not(:last-child) { white-space: nowrap; }
+.log p { margin: 12px 0 0; }
+
 /* Palette + selected-key panel */
 .split { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 24px; align-items: start; margin-top: 16px; }
 .split .card { margin: 0; }
@@ -233,9 +245,10 @@ progress { flex: 1; height: 28px; accent-color: var(--accent); }
 footer { padding: 8px 0 48px; font-size: 1rem; }
 
 @media (max-width: 520px) {
+  .apptabs a { flex-direction: column; gap: 2px; padding: 6px 4px; font-size: 1rem; line-height: 1.25; text-align: center; }
   .card { padding: 20px 16px; }
   .pad { gap: 8px; padding: 10px; }
-  .pad button { min-height: 84px; font-size: .85rem; padding: 8px 4px; }
+  .pad .key { min-height: 84px; font-size: .85rem; padding: 8px 4px; }
   .pad .key small { display: none; } /* the combination is shown in the "Selected key" panel */
   .pad .key[aria-pressed=true]::after { content: none; } /* thick outline still marks it */
   .pad .key.layerkey::before { top: 3px; left: 3px; font-size: .65rem; }
@@ -246,6 +259,6 @@ footer { padding: 8px 0 48px; font-size: 1rem; }
   *, *::before, *::after { transition: none !important; animation: none !important; }
 }
 @media (forced-colors: active) {
-  .pad button, .tile, .check, .choice, .status, .pill { border: 2px solid CanvasText; }
-  .pad button[aria-pressed=true], .tile[aria-pressed=true], .seg [aria-selected=true], .apptabs a[aria-current] { outline: 3px solid Highlight; }
+  .pad .key, .tile, .check, .choice, .status, .pill { border: 2px solid CanvasText; }
+  .pad .key.down, .pad button[aria-pressed=true], .tile[aria-pressed=true], .seg [aria-selected=true], .apptabs a[aria-current] { outline: 3px solid Highlight; }
 }

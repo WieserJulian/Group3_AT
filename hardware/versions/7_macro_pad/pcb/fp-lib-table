@@ -1,0 +1,4 @@
+(fp_lib_table
+  (version 7)
+  (lib (name "H3A")(type "KiCad")(uri "${KIPRJMOD}/H3A.pretty")(options "")(descr ""))
+)

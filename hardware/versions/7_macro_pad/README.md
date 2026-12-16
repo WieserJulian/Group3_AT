@@ -95,8 +95,8 @@ the tightest gap is 1.0 mm, R1/R2 at the Pico). Model `foil_pcb/H3A_FoilPCB_5x3.
 
 | Layer | Z | Foil on top | What goes through |
 |-------|---|-------------|-------------------|
-| L1 columns (121.6 x 73.6 x 2.0, sits in the plate's clip pocket) | −3.0 … −1.0 | **F1**: C0–C3 + one pad per key (switch pin 2 + diode anode) | switch pins and posts, diode anode leads, 40 Pico pins |
-| L2 rows (128.8 x 80.8 x 2.2) | −5.2 … −3.0 | **F2**: R0–R2 | switch pin/post ends, 11 diode slots (2.2 x 6.3), 40 Pico pins |
+| L1 columns (121.6 x 73.6 x 1.5, sits in the plate's clip pocket) | −2.5 … −1.0 | **F1**: C0–C3 + one pad per key (switch pin 2 + diode anode) | switch pins and posts, diode anode leads, 40 Pico pins |
+| L2 rows (128.8 x 80.8 x 2.7) | −5.2 … −2.5 | **F2**: R0–R2 | switch pin/post ends, 11 diode slots (2.2 x 6.3), 40 Pico pins |
 | L3 base (128.8 x 80.8 x 6.8) | −12 … −5.2 | – | Pico cut-out (21.6 x 51) |
 
 **Pico H** (factory headers), **component side down**, header plastic against the underside of L2, pins pointing up through

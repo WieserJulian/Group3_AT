@@ -1,0 +1,92 @@
+(footprint "SW_Kailh_Choc_V1"
+  (version 20241229)
+  (generator "kicad-mcp")
+  (generator_version "9.0")
+  (layer "F.Cu")
+  (descr "Kailh Choc V1 (PG1350), soldered, 1 pin pair, from docs/kailh_choc_v1_drawing.png")
+  (tags "kailh choc v1 pg1350 switch")
+
+  (property "Reference" "REF**" (at 0 -8.7 0)
+    (layer "F.SilkS")
+    (uuid "d42e32ea-ee3e-4f9b-a599-be030379129a")
+    (effects (font (size 1 1) (thickness 0.15)))
+  )
+  (property "Value" "SW_Kailh_Choc_V1" (at 0 -3 0)
+    (layer "F.Fab")
+    (uuid "f7454b6c-7d52-40d9-a64a-58881fae9a85")
+    (effects (font (size 1 1) (thickness 0.15)))
+  )
+  (property "Datasheet" "" (at 0 0 0)
+    (layer "F.Fab")
+    (uuid "77cc1e1a-a7ee-4ed1-9450-5ce9b80727ff")
+    (effects (font (size 1 1) (thickness 0.15)))
+  )
+
+  (fp_rect
+    (start -7.5 -7.5)
+    (end 7.5 7.5)
+    (stroke (width 0.05) (type default))
+    (fill none)
+    (layer "F.CrtYd")
+    (uuid "1cddb24a-1f43-49ee-ba63-76196cab8ff3")
+  )
+
+  (fp_rect
+    (start -7.5 -7.5)
+    (end 7.5 7.5)
+    (stroke (width 0.12) (type default))
+    (fill none)
+    (layer "F.SilkS")
+    (uuid "83313f0a-5fbc-4d8a-baad-7e24e1338205")
+  )
+
+  (fp_rect
+    (start -6.9 -6.9)
+    (end 6.9 6.9)
+    (stroke (width 0.1) (type default))
+    (fill none)
+    (layer "F.Fab")
+    (uuid "9919e618-fa13-4d29-9576-9c1e5bef2d38")
+  )
+
+  (pad "" np_thru_hole circle
+    (at 0 0)
+    (size 3.4 3.4)
+    (drill 3.4)
+    (layers "*.Cu" "*.Mask")
+    (uuid "4d733f4f-036a-4736-a354-666751211389")
+  )
+
+  (pad "" np_thru_hole circle
+    (at -5.5 0)
+    (size 1.9 1.9)
+    (drill 1.9)
+    (layers "*.Cu" "*.Mask")
+    (uuid "391bb2ce-a6d7-4e53-8398-f924ea0a9d5a")
+  )
+
+  (pad "" np_thru_hole circle
+    (at 5.5 0)
+    (size 1.9 1.9)
+    (drill 1.9)
+    (layers "*.Cu" "*.Mask")
+    (uuid "161a12b4-4585-4557-ba33-afab96f23aad")
+  )
+
+  (pad "1" thru_hole circle
+    (at 0 5.9)
+    (size 2.2 2.2)
+    (drill 1.2)
+    (layers "*.Cu" "*.Mask")
+    (uuid "0635acbf-a536-4a98-ade5-df1dff05e148")
+  )
+
+  (pad "2" thru_hole circle
+    (at -5 3.8)
+    (size 2.2 2.2)
+    (drill 1.2)
+    (layers "*.Cu" "*.Mask")
+    (uuid "e58a1f43-a2f7-4990-be86-eba217128414")
+  )
+
+)

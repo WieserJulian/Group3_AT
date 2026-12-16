@@ -8,6 +8,8 @@ Version 7 shortcut pad (11 keys, Word shortcuts) for the H3A keyboard. CAD and w
   (the hand-wired pinout GP16–18 / GP19–22 is different, see the hardware README)
 * Host keyboard layout: German (QWERTZ)
 * Keymap `via`: VIA on, so the keys can be changed live from `web/flasher/` (WebHID, Chrome/Edge)
+* `VIA_INSECURE` (`config.h`): lets the "Test keys" tab of `web/flasher/` read which switches are pressed; QMK reports all
+  zeros otherwise. Trade-off: any program with raw HID access can read the pad's key state. Pads flashed with firmware from before 2026-12-16 need an update for that.
 
 ## Build on Windows
 

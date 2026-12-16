@@ -37,7 +37,7 @@ const FAKE_DRIVE = () => {
 // Fake VIA macro pad behind a mocked navigator.hid, answering like QMK's via.c. State in window.__pad.
 const FAKE_PAD = () => {
   const fw = [[0x0309, 0x030e, 0x0318, 0x0128], [0x0104, 0x011b, 0x0106, 0x0119], [0x011c, 0, 0x011d, 0x0116]];
-  const pad = window.__pad = { layers: [fw, ...[1, 2, 3].map(() => fw.map((r) => r.map(() => 1)))], macros: Array(200).fill(0) };
+  const pad = window.__pad = { layers: [fw, ...[1, 2, 3].map(() => fw.map((r) => r.map(() => 1)))], macros: Array(200).fill(0), matrix: [0, 0, 0] };
   const listeners = new Set();
   const device = {
     opened: false, productName: 'H3A Macro Pad',
@@ -46,6 +46,7 @@ const FAKE_PAD = () => {
     sendReport: async (id, data) => {
       const r = new Uint8Array(data);
       if (r[0] === 0x01) { r[1] = 0; r[2] = 12; }
+      else if (r[0] === 0x02) r.set(pad.matrix, 3);
       else if (r[0] === 0x04) { const c = pad.layers[r[1]][r[2]][r[3]]; r[4] = c >> 8; r[5] = c & 0xff; }
       else if (r[0] === 0x05) pad.layers[r[1]][r[2]][r[3]] = (r[4] << 8) | r[5];
       else if (r[0] === 0x11) r[1] = 4;
@@ -57,7 +58,14 @@ const FAKE_PAD = () => {
       setTimeout(() => listeners.forEach((f) => f({ data: new DataView(r.buffer) })), 1);
     },
   };
-  const hid = { requestDevice: async () => [device], addEventListener: () => {} };
+  // Not detected until a test calls pad.plug(): the other checks connect by hand.
+  Object.assign(device, { vendorId: 0xfeed, productId: 0x4835, collections: [{ usagePage: 0xff60, usage: 0x61 }] });
+  const on = { connect: [], disconnect: [] };
+  let plugged = false;
+  pad.plug = () => { plugged = true; on.connect.forEach((f) => f({ device })); };
+  pad.unplug = () => { plugged = false; device.opened = false; on.disconnect.forEach((f) => f({ device })); };
+  if (sessionStorage.plugged) plugged = true;
+  const hid = { requestDevice: async () => [device], getDevices: async () => (plugged ? [device] : []), addEventListener: (t, f) => on[t].push(f) };
   Object.defineProperty(Navigator.prototype, 'hid', { get: () => hid, configurable: true });
 };
 
@@ -286,6 +294,94 @@ async function main() {
       await p4.keyboard.press('ArrowRight');
       assert.strictEqual(await p4.evaluate(() => document.activeElement.dataset.i), '9');
     });
+    const log = () => p4.locator('#test-log tr').allInnerTexts();
+    const logged = (re) => p4.waitForFunction((src) => new RegExp(src).test(document.getElementById('test-log').textContent), re.source);
+    await check('test keys: computer keys are logged and not carried out', async () => {
+      await p4.keyboard.press('a'); // on the Configure tab: not logged
+      await p4.click('#tab-test'); await p4.waitForSelector('#test:not([hidden])');
+      assert.strictEqual((await log()).length, 0);
+      await p4.evaluate(() => window.addEventListener('keydown', (e) => { window.__prevented = e.defaultPrevented; }));
+      await p4.keyboard.press('Control+p');
+      const rows = await log(); // newest first: Control up, p up, p down, Control down
+      assert.strictEqual(rows.length, 4);
+      assert.match(rows[2], /Computer\s+pressed\s+Strg\+p \(KeyP\)/);
+      assert.match(rows[1], /released.*held \d+ ms/s);
+      assert.strictEqual(await p4.evaluate(() => window.__prevented), true);
+      await p4.keyboard.press('Tab');
+      assert.strictEqual(await p4.evaluate(() => window.__prevented), false); // Tab still moves the focus
+    });
+    await check('test keys: pad switches are logged, lit and counted', async () => {
+      await p4.waitForSelector('#test-pad-wrap:not([hidden])'); // shares the configurator's connection
+      await p4.evaluate(() => { window.__pad.matrix = [0, 0b1000, 0]; });
+      await logged(/Padpressedrow 2, column 4: Einfügen/);
+      assert.strictEqual(await p4.locator('#test-pad .key.down').count(), 1);
+      await p4.screenshot({ path: path.join(SHOTS, 'tester.png'), fullPage: true });
+      await p4.evaluate(() => { window.__pad.matrix = [0, 0, 0b0010]; });
+      await logged(/Padreleasedrow 2, column 4: Einfügen, held \d+ ms/);
+      await logged(/row 3, column 2: no key here/);
+      assert.strictEqual(await p4.locator('#test-pad .key.down').count(), 0);
+      assert.match(await p4.textContent('#test-count'), /^1 of 11/);
+      await p4.evaluate(() => { window.__pad.matrix = [0, 0, 0]; });
+    });
+    await check('test keys: save, pause, clear', async () => {
+      const [dl] = await Promise.all([p4.waitForEvent('download'), p4.click('#test-save')]);
+      assert.match(fs.readFileSync(await dl.path(), 'utf8'), /Computer\tpressed\tStrg\+p/);
+      await p4.click('#test-pause');
+      await p4.click('#test-clear');
+      await p4.keyboard.press('b');
+      assert.strictEqual((await log()).length, 0);
+      await p4.click('#test-pause');
+      await p4.focus('#test');
+      await p4.keyboard.press('b');
+      assert.strictEqual((await log()).length, 2);
+    });
+    await check('test keys: clearing with Enter leaves the log empty', async () => {
+      await p4.focus('#test-clear');
+      await p4.keyboard.press('Enter');
+      assert.strictEqual((await log()).length, 0);
+      assert.strictEqual(await p4.isVisible('#test-empty'), true);
+    });
+    await check('test keys: unplugging is reported, reconnecting logs again', async () => {
+      await p4.evaluate(() => window.__configurator.disconnect());
+      await p4.waitForSelector('#test-status.err');
+      assert.strictEqual(await p4.isHidden('#test-pad-wrap'), true);
+      await p4.click('#test-connect');
+      await p4.waitForSelector('#test-status.ok');
+      await p4.evaluate(() => { window.__pad.matrix = [1, 0, 0]; });
+      await logged(/Padpressedrow 1, column 1/);
+      // reconnect while a request of the old connection is still running: the new one must survive
+      await p4.evaluate(async () => {
+        const c = window.__configurator; const old = c.via; let asked;
+        const started = new Promise((r) => { asked = r; });
+        let fail; old.matrix = () => { asked(); return new Promise((_, rej) => { fail = rej; }); };
+        await started; c.disconnect(); await c.connect(); fail(new Error('old request'));
+        window.__pad.matrix = [0, 0, 1];
+      });
+      await logged(/Padpressedrow 3, column 1/);
+      assert.strictEqual(await p4.isVisible('#test-pad-wrap'), true);
+      const i = p4problems.findIndex((t) => /\[tester\].*old request/.test(t));
+      assert.ok(i >= 0); p4problems.splice(i, 1); // expected warning
+    });
+    await check('test keys: the pad is found when plugged in and when the page opens', async () => {
+      const works = async () => {
+        await p4.waitForSelector('#test-status.ok');
+        await p4.evaluate(() => { window.__pad.matrix = [2, 0, 0]; });
+        await p4.waitForSelector('#test-pad .key.down');
+        await p4.evaluate(() => { window.__pad.matrix = [0, 0, 0]; });
+        await p4.waitForSelector('#test-pad .key.tested:not(.down)');
+      };
+      await p4.evaluate(() => window.__pad.unplug());
+      await p4.waitForSelector('#test-status.err');
+      await p4.evaluate(() => window.__pad.plug());
+      await works();
+      await p4.evaluate(() => { sessionStorage.plugged = 1; });
+      await p4.reload();
+      await works();
+    });
+    await p4.setViewportSize({ width: 375, height: 800 });
+    await p4.screenshot({ path: path.join(SHOTS, 'tester-375.png'), fullPage: true });
+    assert.strictEqual(await p4.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true, 'test tab scrolls sideways at 375px');
+    await p4.click('#tab-configure');
     await p4.setViewportSize({ width: 375, height: 800 });
     await p4.screenshot({ path: path.join(SHOTS, 'configurator-375.png'), fullPage: true });
     await check('configurator: no horizontal scroll at 375px, no console errors', async () => {

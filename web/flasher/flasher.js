@@ -263,19 +263,19 @@
 })();
 
 
-// ---- Section tabs: #configure (default) and #firmware. Other hashes (e.g. #main) keep the current view. ----
+// ---- Section tabs: #configure (default), #test and #firmware. Other hashes (e.g. #main) keep the current view. ----
 (function () {
   'use strict';
   const $ = (id) => document.getElementById(id);
+  const VIEWS = { configure: 'configure', test: 'test', firmware: 'firmware-view' }; // section to focus -> element to show
   function route(focus) {
-    const h = location.hash;
-    if (h !== '#firmware' && h !== '#configure' && h !== '') return;
-    const fw = h === '#firmware';
-    $('configure').hidden = fw;
-    $('firmware-view').hidden = !fw;
-    $('tab-configure')[fw ? 'removeAttribute' : 'setAttribute']('aria-current', 'page');
-    $('tab-firmware')[fw ? 'setAttribute' : 'removeAttribute']('aria-current', 'page');
-    if (focus) $(fw ? 'firmware' : 'configure').focus();
+    const name = location.hash.slice(1) || 'configure';
+    if (!Object.hasOwn(VIEWS, name)) return;
+    for (const v in VIEWS) {
+      $(VIEWS[v]).hidden = v !== name;
+      $('tab-' + v)[v === name ? 'setAttribute' : 'removeAttribute']('aria-current', 'page');
+    }
+    if (focus) $(name).focus();
   }
   window.addEventListener('hashchange', () => route(true));
   route(false);
