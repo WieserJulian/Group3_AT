@@ -26,55 +26,51 @@ One key press replaces a whole Word shortcut. The pad sits beside the normal key
 - **Adaptable:** the CustomKeyboards Setup app changes the keys without programming.
 - **Build it:** [parts](hardware/versions/7_macro_pad/PARTS.md), [build guide](hardware/versions/7_macro_pad/BUILD.md), [circuit board](hardware/versions/7_macro_pad/pcb/README.md), [app and firmware](web/flasher/README.md)
 
-## Status (16 Nov 2026)
-**Current direction (Requirements V3, awaiting team agreement):** one keyboard in one body with full QWERTZ, about
-50 keys at 24 mm target pitch, curved rows and a fixed right-thumb cluster. Raspberry Pi Pico (RP2040, micro-USB),
-Kailh Choc V1, QMK, hand-wired.
+## Current status (16 Dec 2026)
 
-- Requirements, decisions and tasks: [docs/REQUIREMENTS.md](docs/REQUIREMENTS.md) (PDF: `docs/Requirements_Group3_V3.pdf`)
-- Week-by-week plan, order list, next steps: [docs/PLAN.md](docs/PLAN.md) (PDF: `docs/Plan_Group3.pdf`)
+| Area | Status |
+|---|---|
+| Macro pad: design | Ready to build: case, keyguard, keycaps, print files and three wiring options (hand-wired, foil or sheet, circuit board) |
+| Macro pad: firmware | Compiles; **not yet tested on a real pad** |
+| CustomKeyboards Setup | Web page and Windows app work in automated tests against a simulated pad; **not yet tested with a real Pico** |
+| Full QWERTZ keyboard | Planned, not built: about 50 larger keys, curved rows and a thumb cluster ([requirements](docs/REQUIREMENTS.md)) |
+| User feedback | The printed first layout (H3A) felt unfamiliar, so the full keyboard will keep the normal QWERTZ positions |
 
-Apart from the macro pad, everything below describes the earlier H3A designs (V0–V6, Half-QWERTZ with Mirror). They are background for V3;
-only `hardware/common/` and the one-shot/Edit-layer keymap code are reused. The V3 keyboard (CAD V7, new QMK
-definition) is not built yet.
+## Open to-dos
 
-## Folders
-- hardware/  CAD (SolidCraft .sc/.solidcraft, STEP, STL): versions/, common/, parts/, assembly/, export/, print/, reference/
-- software/  QMK firmware source (ck_qmk/) and Python generators (tools/)
-- bootable/  every ready-to-flash firmware image (.uf2) + firmware.json (the list the web flasher shows)
-- docs/      requirements, project summary, learnings, drawings, test videos (media/)
+The full keyboard tasks (T0–T15) and their owners are in [REQUIREMENTS.md](docs/REQUIREMENTS.md), the weekly schedule in
+[PLAN.md](docs/PLAN.md). Both were last updated on 16 Nov, so tick off anything finished since then.
 
-## Choc versions (current work)
-- hardware/versions/<n>_<idea>/  one folder per idea: assembly, its own parts (.sc + .step), iso picture, README
-- hardware/common/               Choc parts shared by all versions (base, plate, switch, PCB dummy, flat caps; keycaps/ = fit tests)
-- Default version: hardware/versions/7_macro_pad/ (5x3 macro pad, one sub-assembly `CK_MacroPad`)
-- Rebuild: `python software/tools/build_assembly_choc.py` (one version: add its name, e.g. `CK_Choc_7_MacroPad`). Overview: docs/learnings/accessibility-layout-options.md
+**Macro pad**
+- [x] Build one pad and pass the wiring test ([build guide](hardware/versions/7_macro_pad/BUILD.md))
+- [x] Replace `bootable/ck_macro_via.uf2` with a new build (GitHub builds it on every firmware change): the current file still shows up as "H3A Macro Pad" over USB
+- [x] Flash a real Pico and test the app with the pad
+- [x] Print the circuit board 1:1 and check the fit before ordering ([checklist](hardware/versions/7_macro_pad/pcb/README.md))
+- [ ] Try the pad with the user
+- [x] Publish a new app release under the CustomKeyboards name (v0.1.0 still has the old one)
 
-## Layout (original Cherry MX model)
-- hardware/parts/      one design per part, each modelled in assembly coordinates
-- hardware/assembly/   H3A_Assembly.solidcraft – inserts all parts (62 occurrences)
-- hardware/reference/  Group3_01.solidcraft – first all-in-one model (switch layer broken, do not use)
-- software/tools/      Python generators + insert_test.solidcraft (template with one Insert Design per part)
-- hardware/export/     STL/STEP output for printing
+**Full keyboard**
+Skipped because of Time constraints, but the plan is still valid. The tasks are in [REQUIREMENTS.md](docs/REQUIREMENTS.md).
 
-## Parts (Z = layer stack, mm)
-| File | Body | Z |
-|---|---|---|
-| H3A_Base | Base stand: tray, 5 mm walls, 1.5 mm floor, 4 standoffs, 12 x 3.6 wire slot to pod, 4 x D1.8 screw holes | -8.8 .. 0 |
-| H3A_ControllerPod | Compact pod on the right side: tray 23.5 x 55.5, 1.6 walls, rounded corners, USB notch at back, 4 x D1.8 Pico holes; lid 1.2 | -8.8 .. -2.0 |
-| H3A_ConnectorLayer | PCB dummy 115.3 x 96.25 x 1.6, MX footprint holes | -5.1 .. -3.5 |
-| H3A_MCU | Pico dummy 21 x 51 x 1, in the pod | -7.3 .. -6.3 |
-| H3A_SwitchPlate | 126.3 x 107.25 x 1.5, 29 x 14 mm cutouts, 4 x D2.2 | 0 .. 1.5 |
-| H3A_Switch | Cherry MX dummy at key (0,0), placed 29x | -6.8 .. 13.1 |
-| H3A_Keycap_1u / _2u | Low profile 18 x 18 / 37.05 x 18, sides tapered 17.7 deg to a 15 mm top, R2 corners, spherical dish 0.6 deep, hollow (1 mm wall), D6 stem boss with 4.1 socket; placed 28x / 1x | 10.0 .. 14.7 |
+**Evaluation and release**
+- [ ] Compare existing products (T2) and write the test protocol (T12)
+- [ ] Evaluate with the user (T13, 4–5 Jan)
+- [ ] Final presentation (T15, Mon 11 Jan 2027)
+- [ ] Finish the documentation and release (T14, due 15 Jan)
 
-Key centres: X = 0, 19.05 ... 95.25 / Y = 0 ... -57.15; thumb row Y = -76.2 at X 0, 19.05, 38.1, 66.675 (Space 2u), 95.25.
+**Repository**
+- [ ] Add licenses and make the repository public (T3)
+- [ ] Remove `.idea/` and the duplicate files in the main folder (T3)
+- [ ] Fix the broken part links in the macro pad assembly and foil PCB files
 
-## Rebuild
-    cd software/tools
-    python3 build_parts.py ../../hardware/parts      (base, plate, PCB, MCU only; switch, keycaps and pod are made in SolidCraft)
-    python3 build_assembly.py insert_test.solidcraft ../../hardware/assembly/H3A_Assembly.solidcraft   (old, without pod)
-Current assembly: hardware/assembly/H3A_Assembly_mcp.solidcraft, built through the SolidCraft MCP server (insert parts, copy
-switch/keycap occurrences to the key centres); STEP in hardware/export/H3A_Assembly.step.
-If a part changes, re-insert it in insert_test (ASSEMBLE > Insert Design) or open the assembly and
-check that the change appears: the assembly stores a STEP snapshot of each part plus a link to the file.
+## Find your way around
+
+| Folder | Contents |
+|---|---|
+| [hardware/versions/](hardware/versions) | One folder per design; [7_macro_pad](hardware/versions/7_macro_pad/README.md) is current, 0–6 are earlier ideas |
+| [hardware/common/](hardware/common) | Parts shared by several versions (switch, keycaps, plate) |
+| [hardware/parts/](hardware/parts/README.md) | Original Cherry MX parts, background only |
+| [software/](software) | Keyboard firmware (`ck_qmk/`), CAD scripts and the wiring test (`tools/`) |
+| [web/](web/flasher/README.md) | CustomKeyboards Setup: web page (`flasher/`) and Windows app (`desktop/`) |
+| [bootable/](bootable) | Firmware files ready to install |
+| [docs/](docs) | Requirements, plan, user analysis and lessons learned |
