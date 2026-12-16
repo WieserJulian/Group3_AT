@@ -18,7 +18,8 @@ const { resolveFile } = require(path.join(dirs.page, 'files.js'));
 // Only the CK pad (VIA) and the RP2040 boot ROM, whatever the page asks for.
 const DEVICES = [{ vendorId: 0xfeed, productId: 0x4835 }, { vendorId: 0x2e8a, productId: 0x0003 }];
 const ours = (d) => DEVICES.some((x) => x.vendorId === d.vendorId && x.productId === d.productId);
-const fromUs = (url) => { try { return new URL(url).origin === ORIGIN; } catch { return false; } };
+// Not URL.origin: Node returns 'null' for custom schemes, which blocked every device.
+const fromUs = (url) => { try { const u = new URL(url); return u.protocol + '//' + u.host === ORIGIN; } catch { return false; } };
 
 protocol.registerSchemesAsPrivileged([{ scheme: 'app', privileges: { standard: true, secure: true, supportFetchAPI: true } }]);
 

@@ -16,6 +16,15 @@ const { _electron: electron } = require('playwright');
     const env = await win.evaluate(() => ({ secure: isSecureContext, hid: !!navigator.hid, usb: !!navigator.usb, configs: typeof CONFIGS }));
     assert.deepStrictEqual(env, { secure: true, hid: true, usb: true, configs: 'object' });
 
+    // The page must be allowed to ask for devices: the app's chooser handler runs (with or without a device attached).
+    await app.evaluate(({ session }) => {
+      global.asked = [];
+      for (const t of ['hid', 'usb']) session.defaultSession.on('select-' + t + '-device', () => global.asked.push(t));
+    });
+    await win.evaluate(() => navigator.hid.requestDevice({ filters: [VIA.FILTER] }));
+    await win.evaluate(() => navigator.usb.requestDevice({ filters: [{ vendorId: 0x2e8a, productId: 3 }] }).catch(() => {}));
+    assert.deepStrictEqual(await app.evaluate(() => global.asked), ['hid', 'usb']);
+
     await win.evaluate(() => { location.hash = '#firmware'; });
     await win.waitForSelector('#file-status.ok'); // firmware.json + .uf2 from bootable/ via app://
     assert.strictEqual(await win.evaluate(() => fetch('/firmware/..%2f..%2fREADME.md').then((r) => r.status)), 404);
