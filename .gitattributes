@@ -2,3 +2,4 @@
 *.stl binary
 *.uf2 binary
 *.png binary
+*.rules text eol=lf

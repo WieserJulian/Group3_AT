@@ -172,16 +172,27 @@ cd web/desktop
 npm ci
 npm start                        # run from source
 npm run check                    # smoke test through Playwright's Electron driver
-npm run dist                     # dist/CustomKeyboards-Setup-Installer-<v>.exe and -Portable-<v>.exe
+npm run dist                     # Windows: Installer and Portable .exe; on Linux: -Linux-<v>-amd64.deb (in dist/)
 ```
+
+**Linux** (Ubuntu, Debian, Zorin OS and other Debian-based systems, 64-bit Intel/AMD):
+
+```sh
+sudo apt install ./CustomKeyboards-Setup-Linux-<v>-amd64.deb
+```
+
+The package installs a udev rule (`web/desktop/linux/70-ck-macro-pad.rules`) so the logged-in user may open the pad
+and the RP2040 boot ROM. If the pad was plugged in during the install, unplug it and plug it in again.
+**[verified: installs, starts and passes the smoke test in Debian 12/13 and Ubuntu 22.04/24.04 containers, 2026-12-17;
+no pad attached, and Zorin OS itself not tried]**
 
 **[verified: smoke test passes from source and on the packaged `win-unpacked` exe, 2026-12-02, Electron 45;
 no pad or Pico attached, so device access is unverified]** The exe is not code-signed: Windows SmartScreen
 warns on first start ("More info" → "Run anyway").
 
 **CI/CD** (`.github/workflows/desktop.yml`): every push and PR runs the unit tests, the browser checks, the
-Windows build and the packaged-app smoke test, and uploads both exe files as a build artifact. Pushing a tag
-`vX.Y.Z` also sets the app version and creates a GitHub Release with both exe files and every `bootable/*.uf2`:
+Windows and Linux builds and the packaged-app smoke tests, and uploads the exe and deb files as build artifacts. Pushing a tag
+`vX.Y.Z` also sets the app version and creates a GitHub Release with the exe files, the deb and every `bootable/*.uf2`:
 
 ```sh
 git tag v0.1.0 && git push origin v0.1.0

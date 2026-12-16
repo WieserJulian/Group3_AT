@@ -1,0 +1,4 @@
+# CustomKeyboards Setup: lets the logged-in user open the CK macro pad (WebHID) and the RP2040 boot ROM (WebUSB).
+# Must sort before 73-seat-late.rules, which applies "uaccess".
+KERNEL=="hidraw*", SUBSYSTEM=="hidraw", ATTRS{idVendor}=="feed", ATTRS{idProduct}=="4835", TAG+="uaccess"
+SUBSYSTEM=="usb", ATTR{idVendor}=="2e8a", ATTR{idProduct}=="0003", TAG+="uaccess"

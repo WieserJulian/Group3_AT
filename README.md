@@ -32,7 +32,7 @@ One key press replaces a whole Word shortcut. The pad sits beside the normal key
 |---|---|
 | Macro pad: design | First pad built, wiring test passed. Available: case, keyguard, keycaps, print files and three wiring options (hand-wired, foil or sheet, circuit board) |
 | Macro pad: firmware | Flashed and tested on a real pad; next step is trying it with the user |
-| CustomKeyboards Setup | Web page and Windows app, tested with the pad. [Download the latest release](https://github.com/WieserJulian/Group3_AT/releases/latest) |
+| CustomKeyboards Setup | Web page and desktop app for Windows (tested with the pad) and Linux (Ubuntu, Debian, Zorin OS). [Download the latest release](https://github.com/WieserJulian/Group3_AT/releases/latest) |
 | Full QWERTZ keyboard | Skipped for lack of time; the plan stays valid: about 50 larger keys, curved rows and a thumb cluster ([requirements](docs/REQUIREMENTS.md)) |
 | User feedback | The printed first layout (H3A) felt unfamiliar, so the full keyboard will keep the normal QWERTZ positions |
 
@@ -71,6 +71,6 @@ Skipped because of Time constraints, but the plan is still valid. The tasks are 
 | [hardware/common/](hardware/common) | Parts shared by several versions (switch, keycaps, plate) |
 | [hardware/parts/](hardware/parts/README.md) | Original Cherry MX parts, background only |
 | [software/](software) | Keyboard firmware (`ck_qmk/`), CAD scripts and the wiring test (`tools/`) |
-| [web/](web/flasher/README.md) | CustomKeyboards Setup: web page (`flasher/`) and Windows app (`desktop/`) |
+| [web/](web/flasher/README.md) | CustomKeyboards Setup: web page (`flasher/`) and Windows/Linux app (`desktop/`) |
 | [bootable/](bootable) | Firmware files ready to install |
 | [docs/](docs) | Requirements, plan, user analysis and lessons learned |

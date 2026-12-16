@@ -1,14 +1,14 @@
 {
   "name": "customkeyboards-setup",
   "productName": "CustomKeyboards Setup",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "Configure the CK macro pad keys and install its firmware (desktop build of web/flasher).",
   "main": "main.js",
   "private": true,
   "scripts": {
     "start": "electron .",
     "check": "node smoke.check.js",
-    "dist": "electron-builder --win nsis portable"
+    "dist": "electron-builder"
   },
   "build": {
     "appId": "at.jku.group3.h3a-setup",
@@ -34,16 +34,39 @@
     "directories": {
       "output": "dist"
     },
+    "win": {
+      "target": [
+        "nsis",
+        "portable"
+      ]
+    },
     "nsis": {
       "artifactName": "CustomKeyboards-Setup-Installer-${version}.${ext}"
     },
     "portable": {
       "artifactName": "CustomKeyboards-Setup-Portable-${version}.${ext}"
+    },
+    "linux": {
+      "target": [
+        "deb"
+      ],
+      "category": "Utility",
+      "maintainer": "JKU AT Group 3 <noreply@github.com>",
+      "synopsis": "Configure the CK macro pad and install its firmware"
+    },
+    "deb": {
+      "artifactName": "CustomKeyboards-Setup-Linux-${version}-${arch}.${ext}",
+      "fpm": [
+        "--depends=libgbm1",
+        "--depends=libasound2t64 | libasound2",
+        "linux/70-ck-macro-pad.rules=/usr/lib/udev/rules.d/70-ck-macro-pad.rules"
+      ]
     }
   },
   "devDependencies": {
     "electron": "^45.6.0",
     "electron-builder": "^26.18.0",
     "playwright": "1.65"
-  }
+  },
+  "homepage": "https://github.com/WieserJulian/Group3_AT"
 }
