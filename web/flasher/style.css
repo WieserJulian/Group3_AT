@@ -1,4 +1,4 @@
-/* H3A Keyboard Setup (configurator + flasher). Calm, high contrast, big targets: built for users with motor and cognitive impairments.
+/* CustomKeyboards Setup (configurator + flasher). Calm, high contrast, big targets: built for users with motor and cognitive impairments.
    Text pairs meet WCAG AAA (7:1) for body text, AA for large text and UI. System fonts only, no CDN. */
 :root {
   --bg: #f3f5f9; --surface: #ffffff; --surface-2: #f8fafc; --fg: #0f172a; --muted: #3b4556;

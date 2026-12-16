@@ -39,12 +39,12 @@ jobs:
       - run: npm run check
       - run: npm run dist
       - name: Smoke test the packaged app
-        run: H3A_EXE="$PWD/dist/win-unpacked/H3A Keyboard Setup.exe" npm run check
+        run: H3A_EXE="$PWD/dist/win-unpacked/CustomKeyboards Setup.exe" npm run check
       - uses: actions/upload-artifact@v4
         with:
-          name: h3a-keyboard-setup-windows
+          name: customkeyboards-setup-windows
           path: web/desktop/dist/*.exe
       - name: GitHub Release
         if: startsWith(github.ref, 'refs/tags/v')
         env: { GH_TOKEN: '${{ github.token }}' }
-        run: gh release create "$GITHUB_REF_NAME" dist/*.exe ../../bootable/*.uf2 --title "H3A Keyboard Setup $GITHUB_REF_NAME" --generate-notes
+        run: gh release create "$GITHUB_REF_NAME" dist/*.exe ../../bootable/*.uf2 --title "CustomKeyboards Setup $GITHUB_REF_NAME" --generate-notes

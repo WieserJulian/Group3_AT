@@ -1,6 +1,6 @@
 // Starts the desktop app through Playwright's Electron driver and checks what a user would see.
 // Run: npm run check   (needs the playwright package; no device is attached)
-// Packaged build: H3A_EXE="dist/win-unpacked/H3A Keyboard Setup.exe" npm run check
+// Packaged build: H3A_EXE="dist/win-unpacked/CustomKeyboards Setup.exe" npm run check
 const assert = require('node:assert');
 const path = require('path');
 const { _electron: electron } = require('playwright');
@@ -22,6 +22,7 @@ const { _electron: electron } = require('playwright');
 
     await win.evaluate(() => { location.hash = '#configure'; });
     await win.click('#via-offline');
+    assert.match(await win.textContent('#via-config'), /Word \(default\)/);
     await win.fill('#via-name', 'Smoke');
     await win.click('#via-save');
     await win.waitForFunction(() => CONFIGS.list(localStorage).includes('Smoke'));

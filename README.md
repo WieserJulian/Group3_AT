@@ -1,4 +1,30 @@
-# Group3_AT – Personalized one-handed keyboard (SolidCraft v0.16.2)
+# CustomKeyboards (CK) – personalized one-handed keyboards
+
+JKU Assistive Technologies, Group 3. CAD in SolidCraft v0.16.2. The macro pad (version 7) and the parts it uses are named `CK_*`; `H3A_*` files belong to the earlier layouts.
+
+## Why we do this
+Standard keyboards assume ten fingers and key combinations. Our user types with only a few fingers, so even a
+shortcut like Strg + Z takes both hands, and much of a normal keyboard is out of reach.
+
+CustomKeyboards adapts the keyboard to the person: larger, widely spaced keys, a layout that fits the user's hands, and
+keys that can be changed later. CAD, firmware and documentation are meant to be open source, so others can adapt them too.
+
+## The CK macro pad
+One key press replaces a whole Word shortcut. The pad sits beside the normal keyboard and is used with the left hand.
+
+| Case with keyguard (CAD) | Circuit board (KiCad render) |
+|---|---|
+| ![CAD view of the macro pad case with its keyguard](hardware/versions/7_macro_pad/CK_Choc_7_MacroPad_iso.png) | ![Top view of the macro pad circuit board with 11 switch positions and a Raspberry Pi Pico](hardware/versions/7_macro_pad/pcb/CK_MacroPad_PCB_top.png) |
+
+| Row | Keys |
+|---|---|
+| Format | Bold, Italic, Underline, Page number |
+| Clipboard | Select all, Cut, Copy, Paste |
+| Safety | Undo (double width), Redo, Save |
+
+- **Easier to hit:** 24 mm key spacing, and a keyguard that helps prevent pressing the wrong key.
+- **Adaptable:** the CustomKeyboards Setup app changes the keys without programming.
+- **Build it:** [parts](hardware/versions/7_macro_pad/PARTS.md), [build guide](hardware/versions/7_macro_pad/BUILD.md), [circuit board](hardware/versions/7_macro_pad/pcb/README.md), [app and firmware](web/flasher/README.md)
 
 ## Status (16 Nov 2026)
 **Current direction (Requirements V3, awaiting team agreement):** one keyboard in one body with full QWERTZ, about
@@ -8,21 +34,21 @@ Kailh Choc V1, QMK, hand-wired.
 - Requirements, decisions and tasks: [docs/REQUIREMENTS.md](docs/REQUIREMENTS.md) (PDF: `docs/Requirements_Group3_V3.pdf`)
 - Week-by-week plan, order list, next steps: [docs/PLAN.md](docs/PLAN.md) (PDF: `docs/Plan_Group3.pdf`)
 
-Everything below describes the earlier H3A designs (V0–V6, Half-QWERTZ with Mirror). They are background for V3;
+Apart from the macro pad, everything below describes the earlier H3A designs (V0–V6, Half-QWERTZ with Mirror). They are background for V3;
 only `hardware/common/` and the one-shot/Edit-layer keymap code are reused. The V3 keyboard (CAD V7, new QMK
 definition) is not built yet.
 
 ## Folders
 - hardware/  CAD (SolidCraft .sc/.solidcraft, STEP, STL): versions/, common/, parts/, assembly/, export/, print/, reference/
-- software/  QMK firmware source (h3a_qmk/) and Python generators (tools/)
+- software/  QMK firmware source (ck_qmk/) and Python generators (tools/)
 - bootable/  every ready-to-flash firmware image (.uf2) + firmware.json (the list the web flasher shows)
 - docs/      requirements, project summary, learnings, drawings, test videos (media/)
 
 ## Choc versions (current work)
 - hardware/versions/<n>_<idea>/  one folder per idea: assembly, its own parts (.sc + .step), iso picture, README
 - hardware/common/               Choc parts shared by all versions (base, plate, switch, PCB dummy, flat caps; keycaps/ = fit tests)
-- Default version: hardware/versions/7_macro_pad/ (5x3 macro pad, one sub-assembly `H3A_MacroPad`)
-- Rebuild: `python software/tools/build_assembly_choc.py` (one version: add its name, e.g. `H3A_Choc_7_MacroPad`). Overview: docs/learnings/accessibility-layout-options.md
+- Default version: hardware/versions/7_macro_pad/ (5x3 macro pad, one sub-assembly `CK_MacroPad`)
+- Rebuild: `python software/tools/build_assembly_choc.py` (one version: add its name, e.g. `CK_Choc_7_MacroPad`). Overview: docs/learnings/accessibility-layout-options.md
 
 ## Layout (original Cherry MX model)
 - hardware/parts/      one design per part, each modelled in assembly coordinates

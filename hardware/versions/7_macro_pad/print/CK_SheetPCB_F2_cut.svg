@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="138.8mm" height="90.8mm" viewBox="-69.4 -45.4 138.8 90.8">
+<rect x="-64.4" y="-40.4" width="128.8" height="80.8" fill="none" stroke="#888" stroke-width=".3"/>
+<rect x="-55.00" y="-12.19" width="90.01" height="1.80" fill="#111"/>
+<rect x="33.36" y="-12.04" width="6.50" height="1.50" fill="#111"/>
+<text x="-55.0" y="-12.8" font-size="2.4" font-family="sans-serif">R0</text>
+<rect x="-55.00" y="11.81" width="89.90" height="1.80" fill="#111"/>
+<rect x="33.10" y="0.51" width="1.80" height="13.10" fill="#111"/>
+<rect x="33.10" y="0.51" width="1.91" height="1.80" fill="#111"/>
+<rect x="33.36" y="0.66" width="6.50" height="1.50" fill="#111"/>
+<text x="-55.0" y="11.2" font-size="2.4" font-family="sans-serif">R1</text>
+<rect x="-43.00" y="35.81" width="80.40" height="1.80" fill="#111"/>
+<rect x="35.60" y="8.13" width="1.80" height="29.48" fill="#111"/>
+<rect x="35.75" y="8.28" width="4.11" height="1.50" fill="#111"/>
+<text x="-43.0" y="35.2" font-size="2.4" font-family="sans-serif">R2</text>
+<circle cx="39.11" cy="-11.29" r=".3" fill="#fff"/>
+<circle cx="39.11" cy="1.41" r=".3" fill="#fff"/>
+<circle cx="39.11" cy="9.03" r=".3" fill="#fff"/>
+<text x="-67.4" y="43.4" font-size="2.4" font-family="sans-serif">CK sheet PCB F2 - print at 100 %, the frame is 128.8 x 80.8 mm</text></svg>

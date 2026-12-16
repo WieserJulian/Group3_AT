@@ -7,7 +7,7 @@
 # --sheet: same layout for 0.5 mm sheet strips (aluminium/brass/copper) instead of foil: 0.5 deep channels
 #          (sheet flush with the surface),
 #          1.8 mm strips (1.5 mm fingers at the Pico), 0.7 mm plastic walls between nets, a groove in L1's underside for each folded
-#          cathode lead, and 1:1 cutting templates print/H3A_SheetPCB_F1/F2_cut.svg (one piece per net).
+#          cathode lead, and 1:1 cutting templates print/CK_SheetPCB_F1/F2_cut.svg (one piece per net).
 # Usage: python gen_foil_pcb.py out.json [--sheet]   (then SolidCraft batch {"path": "out.json"})
 import json, os, sys
 SHEET = "--sheet" in sys.argv
@@ -51,7 +51,7 @@ box([0, 0, (Z_12 + Z_23) / 2], [*IN23, Z_12 - Z_23], "L2_plate", "new", "L2 rows
 box([0, 0, (Z_23 + Z_BOT) / 2], [*IN23, Z_23 - Z_BOT], "L3_plate", "new", "L3 base")
 box([PICO[0], PICO[1] + 2, (Z_23 + Z_BOT) / 2], [21.6, 55.4, Z_23 - Z_BOT + 0.2], "L3_pico_cut", "cut", "L3 base")
 
-# --- switch features (Kailh Choc V1, as H3A_Switch_Choc: pins (0,-5.9) col and (-5,-3.8) diode, posts to Z -3.65)
+# --- switch features (Kailh Choc V1, as CK_Switch_Choc: pins (0,-5.9) col and (-5,-3.8) diode, posts to Z -3.65)
 for i, (x, y) in enumerate(KEYS, 1):
     for body, z0, z1, dp in (("L1 columns", Z_12, Z_TOP, 1.0), ("L2 rows", Z_23, Z_12, 1.2)):
         hole(x, y, 3.6, z0, z1, body, f"k{i}_post_{body[:2]}")
@@ -164,8 +164,8 @@ if SHEET:   # 1:1 cutting templates, top view. Glue onto the sheet, cut along th
         for i, (x, y) in enumerate(KEYS):
             dots += [(x, y - 5.9), (x - 5, y - 3.8), (x - 5, y - 6.2)] if layer == "F1" else []
         svg += [f'<circle cx="{x:.2f}" cy="{-y:.2f}" r=".3" fill="#fff"/>' for x, y in dots]
-        svg.append(f'<text x="{-w/2 + 2}" y="{h/2 - 2}" font-size="2.4" font-family="sans-serif">H3A sheet PCB {layer} - print at 100 %, the frame is {size[0]} x {size[1]} mm</text></svg>')
-        open(os.path.join(pr, f"H3A_SheetPCB_{layer}_cut.svg"), "w").write("\n".join(svg))
+        svg.append(f'<text x="{-w/2 + 2}" y="{h/2 - 2}" font-size="2.4" font-family="sans-serif">CK sheet PCB {layer} - print at 100 %, the frame is {size[0]} x {size[1]} mm</text></svg>')
+        open(os.path.join(pr, f"CK_SheetPCB_{layer}_cut.svg"), "w").write("\n".join(svg))
 
 json.dump({"commands": steps}, open(sys.argv[1], "w"), indent=0)
 print(len(steps), "steps")

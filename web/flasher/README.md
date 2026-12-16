@@ -1,7 +1,7 @@
 # Web firmware flasher (prototype)
 
 A static web page that installs a `.uf2` firmware on an RP2040 / Raspberry Pi Pico keyboard
-(H3A keyboard + thumb pad, and later a macro pad) without the user dragging files by hand.
+(CK keyboard + thumb pad, and later a macro pad) without the user dragging files by hand.
 No build step, no dependencies, no CDN.
 
 > **Status: prototype, NOT tested on real hardware.** No Pico was attached while this was
@@ -24,7 +24,7 @@ Legend used in this file:
 | `picoboot.js` | WebUSB driver for the RP2040 bootrom's PICOBOOT interface |
 | `files.js` | Node only: maps URL paths to files; `/firmware/*` is served from `bootable/` (used by `test/serve.js` and the desktop app) |
 | `bootable/firmware.json` | List of bundled firmware shown on the page |
-| `bootable/h3a_macro_via.uf2` | Macro pad, QMK `h3a_macro` keymap `via` (foil/hand-wiring pin map), built 2026-12-02 with the `qmk_cli` Docker image, sha256 `ae3e670b…6ef6`. Pre-selected. |
+| `bootable/ck_macro_via.uf2` | Macro pad, QMK `ck_macro` keymap `via` (foil/hand-wiring pin map), built 2026-12-02 with the `qmk_cli` Docker image, sha256 `ae3e670b…6ef6`. Pre-selected. |
 | `bootable/h3a_default.uf2` | One-handed keyboard default, sha256 `ac3feaa8…e9ca` |
 | `test/` | Node unit tests, headless-Chromium smoke test, tiny static server |
 
@@ -164,15 +164,15 @@ desktop app (`web/desktop/`).
 The same page in an Electron window, for users who should not need a browser or a web host.
 `main.js` serves the page over `app://h3a/` with `files.js` (so `/firmware/` is `bootable/`); that origin is
 secure, so WebHID, WebUSB and the drive picker work. Electron shows no device chooser: the app picks the
-first H3A pad (`feed:4835`) or RP2040 boot ROM (`2e8a:0003`) and allows no other device. Links to other sites
-open in the normal browser. Saved configs live in the app's own storage.
+first CK pad (`feed:4835`) or RP2040 boot ROM (`2e8a:0003`) and allows no other device. Links to other sites
+open in the normal browser. Saved configs live in the app's own storage (`%APPDATA%\H3A Keyboard Setup`, the name before the rebrand, so old configs stay).
 
 ```sh
 cd web/desktop
 npm ci
 npm start                        # run from source
 npm run check                    # smoke test through Playwright's Electron driver
-npm run dist                     # dist/H3A-Keyboard-Setup-Installer-<v>.exe and -Portable-<v>.exe
+npm run dist                     # dist/CustomKeyboards-Setup-Installer-<v>.exe and -Portable-<v>.exe
 ```
 
 **[verified: smoke test passes from source and on the packaged `win-unpacked` exe, 2026-12-02, Electron 45;
@@ -229,7 +229,7 @@ friendly message; with FSA and WebUSB removed, the page defaults to download.
 ## Macro pad configurator (`via.js`, tab "Configure keys")
 
 An Oryx-style editor (like configure.zsa.io) that changes the macro pad **live, with no reflash and no server-side
-compile**: the firmware must be the QMK keymap `via` (`software/h3a_qmk/keyboards/h3a_macro/`). Layout: layer tabs,
+compile**: the firmware must be the QMK keymap `via` (`software/ck_qmk/keyboards/ck_macro/`). Layout: layer tabs,
 the pad as big keycaps, a palette of actions (Word shortcuts, letters, key combinations, arrows/F-keys, media, layer
 keys, macros) and a "Selected key" panel. Click a key, then click an action: it changes the **draft**, with **Undo**.
 Nothing reaches the pad until **Apply to pad**, which writes only the differences (`via.js` `diffLayout`); keys not
@@ -237,14 +237,15 @@ on the pad yet have a thick blue border. "Edit without the pad" starts from the 
 Arrow keys move between pad keys; Esc deselects. Deep links: `#configure` (default), `#test` and `#firmware`.
 
 - **Saved configs** (`configs.js`): "Save config" stores the draft under a name, "Saved configs" opens one again,
-  "Delete" removes one (with Undo). The draft itself survives reloads. Stored in `localStorage`
+  "Delete" removes one (with Undo). The built-in "Word (default)" entry restores the firmware layout (`defaultLayout`)
+  and clears the macros. The draft itself survives reloads. Stored in `localStorage`
   (`h3a-configs`, `h3a-draft`) of the browser or desktop app, in the layout file format.
 - **Layers**: as many as the firmware reports (VIA default 4). Layers 2-4 start transparent (shown dashed, "as on
   layer 1"). Layer keys: `MO(n)` "halten", `TG(n)` "an/aus", `TO(n)` "wechseln".
 - **Macros**: sequences of key presses (with Strg/Umschalt/Alt) and pauses, edited in a dialog. No free text on
   purpose: QMK `send_string` assumes a US host layout, this pad targets German QWERTZ.
-- **Layout files**: "Save layout file" downloads `h3a-macropad-layout.json`
-  (`{ format: "h3a-macropad/1", keys: [[row,col]…], layers: [[11 keycodes]…], macros: [[steps]…] }`);
+- **Layout files**: "Save layout file" downloads `ck-macropad-layout.json`
+  (`{ format: "ck-macropad/1", keys: [[row,col]…], layers: [[11 keycodes]…], macros: [[steps]…] }`);
   "Load layout file" shows how many keys change and writes them after "Apply to the pad".
 
 Protocol: VIA over **WebHID** (not WebUSB), usage page `0xFF60` / usage `0x61`, VID:PID `FEED:4835`, 32-byte reports.
@@ -274,14 +275,14 @@ Deep link `#test`. A log (newest first) of two sources, plus the pad drawn with 
   `getDevices` and `connect`). Chrome/Edge need one click on "Connect to the macro pad" first, to allow the device;
   the desktop app does not. The open tab is not changed.
 
-The Pad source needs firmware built with `VIA_INSECURE` (`software/h3a_qmk/keyboards/h3a_macro/config.h`); without it
+The Pad source needs firmware built with `VIA_INSECURE` (`software/ck_qmk/keyboards/ck_macro/config.h`); without it
 QMK reports all zeros. Trade-off: any program with raw HID access can then read the pad's key state.
-The bundled `bootable/h3a_macro_via.uf2`
+The bundled `bootable/ck_macro_via.uf2`
 (built 2026-12-16) has it; a pad with older firmware must be updated once ("Update firmware"). The Computer source works with any keyboard.
 
 Limits: OS or browser shortcuts (Windows key, Strg+W in a Chrome tab) may still act, or not be logged, by the Computer
 source. It cannot tell which keyboard sent a key. The log keeps at most 500 lines, lives only in memory (gone on reload),
-and "Save log" writes `h3a-key-log.txt`.
+and "Save log" writes `ck-key-log.txt`.
 
 ## Hardware test checklist (not done yet)
 
@@ -302,4 +303,4 @@ For each OS/browser: put the Pico in BOOTSEL, open the page from `localhost`, an
 ## License
 
 The page code is part of this project; the bundled firmware is QMK-based and GPL-2.0
-like the sources in `software/h3a_qmk`.
+like the sources in `software/ck_qmk`.

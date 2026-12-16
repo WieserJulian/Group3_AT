@@ -33,7 +33,7 @@ or **B foil PCB** (no soldering). Assembly steps: `BUILD.md`, details: `README.m
 | Aluminium foil | | strips ≈1.5 mm wide, laid in the 0.2 mm channels |
 
 **B2 – sheet PCB** (`sheet_pcb/ALU_SHEET_PLAN.md` section 2): like B, but instead of foil use 0.5 mm sheet (aluminium, or better brass/copper,
-≈130 x 80 mm is enough) + needle/scriber, fine sandpaper, glue stick. Print `H3A_SheetPCB_L1/L2` instead of the foil L1/L2.
+≈130 x 80 mm is enough) + needle/scriber, fine sandpaper, glue stick. Print `CK_SheetPCB_L1/L2` instead of the foil L1/L2.
 
 ## Screws summary
 
@@ -50,11 +50,11 @@ Build A needs 1 pack, builds B/B2 need 2. The PLA pilots are D2.5: the machine s
 | File | Qty | Build |
 |------|-----|-------|
 | `../../common/keycaps/choc_v1_cap_fit_0.00 … 0.20.stl` | 1 each | fit test, print first |
-| `H3A_MacroCase_5x3.stl` | 1 | A + B |
-| `H3A_Keyguard_Macro_5x3.stl` | 1 | A + B |
-| `H3A_Keycap_1u_Choc.stl` | 10 | A + B |
-| `H3A_Keycap_2u_24_Choc.stl` (Rückgängig) | 1 | A + B |
-| `H3A_FoilPCB_L1_columns.stl`, `_L2_rows.stl`, `_L3_base.stl` | 1 each | B only |
+| `CK_MacroCase_5x3.stl` | 1 | A + B |
+| `CK_Keyguard_Macro_5x3.stl` | 1 | A + B |
+| `CK_Keycap_1u_Choc.stl` | 10 | A + B |
+| `CK_Keycap_2u_24_Choc.stl` (Rückgängig) | 1 | A + B |
+| `CK_FoilPCB_L1_columns.stl`, `_L2_rows.stl`, `_L3_base.stl` | 1 each | B only |
 
 Print settings and orientation: `BUILD.md` section 1.
 

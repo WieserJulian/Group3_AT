@@ -204,16 +204,20 @@
     });
   }
 
+  // Built-in entry. Saved names are trimmed, so the leading space can never match one.
+  const DEFAULT = ' default';
+  const DEFAULT_LABEL = 'Word (default)';
   function renderConfigs() {
     const sel = $('via-config');
     const keep = sel.value;
     sel.textContent = '';
     sel.add(new Option('Choose a saved config…', ''));
+    sel.add(new Option(DEFAULT_LABEL, DEFAULT));
     let names = [];
     try { names = CONFIGS.list(store); } catch (e) { status(e.message, 'err'); }
     names.forEach((n) => sel.add(new Option(n, n)));
-    sel.value = names.includes(keep) ? keep : '';
-    $('via-delete').disabled = !sel.value;
+    sel.value = keep === DEFAULT || names.includes(keep) ? keep : '';
+    $('via-delete').disabled = !sel.value || sel.value === DEFAULT;
   }
 
   function renderApply() {
@@ -344,7 +348,8 @@
 
   // ---- Saved configs ----
   function saveConfig() {
-    const name = $('via-name').value.trim() || $('via-config').value;
+    const chosen = $('via-config').value;
+    const name = $('via-name').value.trim() || (chosen === DEFAULT ? '' : chosen);
     try { CONFIGS.save(store, name, st.draft); } catch (e) { return status(e.message, 'err'); }
     renderConfigs();
     $('via-config').value = name.trim();
@@ -353,11 +358,12 @@
     status('Saved as "' + name + '". Choose it under "Saved configs" to use it again.', 'ok');
   }
   function loadConfig(name) {
-    $('via-delete').disabled = !name;
+    const builtIn = name === DEFAULT;
+    $('via-delete').disabled = !name || builtIn;
     if (!name) return;
     let lay;
-    try { lay = CONFIGS.load(store, name); } catch (e) { return status(e.message, 'err'); }
-    replaceDraft(lay, 'Opened "' + name + '". ' + (st.pad ? 'Click "Apply to pad" to send it.' : 'Connect the pad to apply it.'));
+    try { lay = builtIn ? VIA.defaultLayout(st.pad?.layers.length, st.pad?.macros.length) : CONFIGS.load(store, name); } catch (e) { return status(e.message, 'err'); }
+    replaceDraft(lay, 'Opened "' + (builtIn ? DEFAULT_LABEL : name) + '". ' + (st.pad ? 'Click "Apply to pad" to send it.' : 'Connect the pad to apply it.'));
   }
   function deleteConfig() {
     const name = $('via-config').value;
@@ -373,7 +379,7 @@
     const json = JSON.stringify(VIA.exportLayout(st.draft.layers, st.draft.macros), null, 1);
     const a = document.createElement('a');
     a.href = URL.createObjectURL(new Blob([json], { type: 'application/json' }));
-    a.download = 'h3a-macropad-layout.json';
+    a.download = 'ck-macropad-layout.json';
     document.body.append(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(a.href), 60000);
     status('Saved "' + a.download + '" to your Downloads folder. Load it again with "Load layout file".', 'ok');

@@ -11,7 +11,7 @@ const path = require('path');
 const { chromium } = require('playwright');
 const { start } = require('./serve.js');
 
-const FW = fs.readFileSync(path.join(require('../files.js').FIRMWARE_DIR, 'h3a_macro_via.uf2'));
+const FW = fs.readFileSync(path.join(require('../files.js').FIRMWARE_DIR, 'ck_macro_via.uf2'));
 const SHOTS = process.env.SHOT_DIR || os.tmpdir(); // screenshots for a quick visual check
 const sha = (b) => crypto.createHash('sha256').update(b).digest('hex');
 
@@ -40,7 +40,7 @@ const FAKE_PAD = () => {
   const pad = window.__pad = { layers: [fw, ...[1, 2, 3].map(() => fw.map((r) => r.map(() => 1)))], macros: Array(200).fill(0), matrix: [0, 0, 0] };
   const listeners = new Set();
   const device = {
-    opened: false, productName: 'H3A Macro Pad',
+    opened: false, productName: 'CK Macro Pad',
     open: async () => { device.opened = true; }, close: async () => { device.opened = false; },
     addEventListener: (_, f) => listeners.add(f), removeEventListener: (_, f) => listeners.delete(f),
     sendReport: async (id, data) => {
@@ -88,7 +88,7 @@ async function main() {
     await page.waitForSelector('#file-status.ok');
 
     await check('renders, bundled firmware validated', async () => {
-      assert.match(await page.textContent('#file-status'), /Ready: "h3a_macro_via.uf2" \(61 KB, 121 blocks/);
+      assert.match(await page.textContent('#file-status'), /Ready: "ck_macro_via.uf2" \(61 KB, 121 blocks/);
       assert.strictEqual(await page.isEnabled('#flash-btn'), true);
     });
 
@@ -108,7 +108,7 @@ async function main() {
     await check('download fallback delivers the identical .uf2', async () => {
       await page.click('#other-ways summary');
       const [dl] = await Promise.all([page.waitForEvent('download'), page.click('button[data-route=download]')]);
-      assert.strictEqual(dl.suggestedFilename(), 'h3a_macro_via.uf2');
+      assert.strictEqual(dl.suggestedFilename(), 'ck_macro_via.uf2');
       const file = path.join(os.tmpdir(), 'flasher-dl-' + process.pid + '.uf2');
       await dl.saveAs(file);
       assert.strictEqual(sha(fs.readFileSync(file)), sha(FW));
@@ -175,7 +175,7 @@ async function main() {
       assert.deepStrictEqual(await p3.evaluate(() => window.__flasher.available), ['download']);
       assert.strictEqual(await p3.textContent('#flash-btn'), 'Download the file');
       const [dl] = await Promise.all([p3.waitForEvent('download'), p3.click('#flash-btn')]);
-      assert.strictEqual(dl.suggestedFilename(), 'h3a_macro_via.uf2');
+      assert.strictEqual(dl.suggestedFilename(), 'ck_macro_via.uf2');
       assert.match(await p3.textContent('#other-routes'), /not available here/);
       assert.deepStrictEqual(p3errors, []);
     });
@@ -270,11 +270,24 @@ async function main() {
       assert.strictEqual((await pad()).layers[0][0][0], 0x030e);
       assert.strictEqual((await pad()).layers[1][0][3], 0xa9);
     });
+    await check('configurator: the built-in default restores the firmware layout and cannot be deleted or overwritten', async () => {
+      await p4.selectOption('#via-config', { label: 'Word (default)' });
+      await statusIs(/Opened "Word \(default\)"/);
+      assert.ok(await p4.isDisabled('#via-delete'));
+      await p4.click('#via-save');
+      await statusIs(/name/);
+      await applied();
+      const layers = (await pad()).layers;
+      assert.deepStrictEqual(layers[0], [[0x0309, 0x030e, 0x0318, 0x0128], [0x0104, 0x011b, 0x0106, 0x0119], [0x011c, 0, 0x011d, 0x0116]]);
+      assert.ok(layers.slice(1).flat(2).every((c) => c <= 1));
+      await p4.selectOption('#via-config', 'Word'); // back to the state the next check expects
+      await applied();
+    });
     await check('configurator: export then import a changed layout', async () => {
       const [dl] = await Promise.all([p4.waitForEvent('download'), p4.click('#via-export')]);
-      assert.strictEqual(dl.suggestedFilename(), 'h3a-macropad-layout.json');
+      assert.strictEqual(dl.suggestedFilename(), 'ck-macropad-layout.json');
       const json = JSON.parse(fs.readFileSync(await dl.path(), 'utf8'));
-      assert.strictEqual(json.format, 'h3a-macropad/1');
+      assert.strictEqual(json.format, 'ck-macropad/1');
       assert.strictEqual(json.layers[0][3], 0x5221);
       json.layers[0][0] = 0x0116; // Speichern
       await p4.setInputFiles('#via-import', { name: 'mine.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(json)) });

@@ -1,4 +1,4 @@
-// VIA raw-HID client for the H3A macro pad (QMK keymap "via"). Browser (window.VIA) + Node (module.exports).
+// VIA raw-HID client for the CK macro pad (QMK keymap "via"). Browser (window.VIA) + Node (module.exports).
 // Protocol: QMK quantum/via.h. 32-byte reports, no report id, usage page 0xFF60 / usage 0x61.
 // Keycodes (quantum/keycodes.h): basic HID code in the low byte, QK_LCTL 0x0100 / QK_LSFT 0x0200 / QK_LALT 0x0400 /
 // QK_LGUI 0x0800; KC_TRNS 0x0001; TO(n) 0x5200+n, MO(n) 0x5220+n, TG(n) 0x5260+n; macro n 0x7700+n; media 0xA8-0xAE.
@@ -166,12 +166,13 @@
   const describeMacro = (steps) => steps.length ? steps.map(stepText).join(', ') : '(leer)';
 
   // ---- Layout files (export / import) ----
-  const FORMAT = 'h3a-macropad/1';
+  const FORMAT = 'ck-macropad/1';
+  const OLD_FORMAT = 'h3a-macropad/1'; // files and saved configs from before the rename
   function exportLayout(layers, macros) {
-    return { format: FORMAT, keyboard: 'H3A Macro Pad', keys: LAYOUT.map((x) => [x.row, x.col]), layers, macros };
+    return { format: FORMAT, keyboard: 'CK Macro Pad', keys: LAYOUT.map((x) => [x.row, x.col]), layers, macros };
   }
   function parseLayout(obj) {
-    if (!obj || obj.format !== FORMAT) throw new Error('This is not an H3A macro pad layout file.');
+    if (!obj || (obj.format !== FORMAT && obj.format !== OLD_FORMAT)) throw new Error('This is not a CK macro pad layout file.');
     const okCode = (c) => Number.isInteger(c) && c >= 0 && c <= 0xffff;
     if (!Array.isArray(obj.layers) || !obj.layers.length || !obj.layers.every((l) => Array.isArray(l) && l.length === LAYOUT.length && l.every(okCode))) {
       throw new Error('The layout file is damaged (layers).');

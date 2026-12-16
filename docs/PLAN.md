@@ -87,7 +87,7 @@ In order. Each step ends with a check.
 ## W2
 
 9. New QMK keyboard definition and QWERTZ keymap; copy the one-shot modifiers and the Edit layer from
-   `software/h3a_qmk/keyboards/h3a_5x4/keymaps/one_finger/keymap.c` (T9). *Check:* it compiles and the UF2 enumerates.
+   `software/ck_qmk/keyboards/h3a_5x4/keymaps/one_finger/keymap.c` (T9). *Check:* it compiles and the UF2 enumerates.
 10. CAD V7 in `hardware/versions/7_qwertz_curved/`: segments, thumb cluster, keyguard, palm rest, Pico mount (T7).
     *Check:* no interference in the assembly; every segment fits the print bed.
 

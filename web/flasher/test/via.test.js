@@ -169,7 +169,8 @@ test('layout file: export -> parse round-trip and rejects bad files', () => {
   const macros = [[{ type: 'tap', mods: [], key: 'A' }]];
   const json = JSON.parse(JSON.stringify(VIA.exportLayout(layers, macros)));
   assert.deepStrictEqual(VIA.parseLayout(json), { layers, macros });
-  assert.throws(() => VIA.parseLayout({ format: 'x' }), /not an H3A/);
+  assert.deepStrictEqual(VIA.parseLayout({ ...json, format: 'h3a-macropad/1' }), { layers, macros }); // pre-rename files
+  assert.throws(() => VIA.parseLayout({ format: 'x' }), /not a CK/);
   assert.throws(() => VIA.parseLayout({ ...json, layers: [[1, 2]] }), /layers/);
   assert.throws(() => VIA.parseLayout({ ...json, macros: [[{ type: 'tap', key: 'nope' }]] }), /Unknown key/);
 });

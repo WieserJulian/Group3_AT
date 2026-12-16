@@ -14,7 +14,7 @@ pinky on the left, thumb on the right). Typing is still one finger, one key at a
 
 ## Firmware
 
-Use `software/h3a_qmk/keyboards/h3a` (default keymap). Wire each switch to the matrix position of the same H3A key; the firmware
+Use `software/ck_qmk/keyboards/h3a` (default keymap). Wire each switch to the matrix position of the same H3A key; the firmware
 doesn't care where the switch sits.
 
 ## Parts
@@ -25,7 +25,7 @@ doesn't care where the switch sits.
   tilted planes. A new tilt angle means redrawing the wing sketches and changing `SPLIT_DEG`/`SPLIT_XH` in
   `software/tools/build_assembly_choc.py`.
 - `H3A_Keyguard_Index_5x4`, `H3A_Keyguard_Side_2x2` (pinky), `H3A_Keyguard_Thumb_2x3` (42 mm Space hole).
-- `H3A_Keycap_2u_24_Choc` – the common 2u cap with `key_pitch` 24 and `key_gap` 6 (42 x 18).
+- `CK_Keycap_2u_24_Choc` – the common 2u cap with `key_pitch` 24 and `key_gap` 6 (42 x 18).
 
 Wing hinge lines: x = ±68 mm on the plate top (Z 1.2). A wing point at slope distance s, y sits at
 `R_y(±20°)·(±s, y, z − 1.2) + (±68, 0, 1.2)`.

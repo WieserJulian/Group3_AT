@@ -11,7 +11,7 @@ test('page files come from web/flasher, "/" is index.html', () => {
 
 test('firmware comes from bootable/ (one home for every .uf2)', () => {
   assert.strictEqual(FIRMWARE_DIR, path.resolve(__dirname, '..', '..', '..', 'bootable'));
-  assert.strictEqual(resolveFile('/firmware/h3a_macro_via.uf2'), path.join(FIRMWARE_DIR, 'h3a_macro_via.uf2'));
+  assert.strictEqual(resolveFile('/firmware/ck_macro_via.uf2'), path.join(FIRMWARE_DIR, 'ck_macro_via.uf2'));
   assert.strictEqual(resolveFile('/firmware/firmware.json'), path.join(FIRMWARE_DIR, 'firmware.json'));
 });
 

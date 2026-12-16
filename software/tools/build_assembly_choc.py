@@ -3,7 +3,7 @@ Each variant swaps parts for their Choc versions, can drop or add parts, and pla
 A part's STEP must sit next to its design (same name, .step). Run from the project root: python software/tools/build_assembly_choc.py"""
 import copy, hashlib, json, math, os, zipfile
 SRC = "hardware/assembly/H3A_Assembly_mcp.solidcraft"
-CAP_Z = 7.0  # keycap underside = Choc stem top (housing_top_z 4.0 + stem 3.0), see hardware/common/H3A_Switch_Choc.sc
+CAP_Z = 7.0  # keycap underside = Choc stem top (housing_top_z 4.0 + stem 3.0), see hardware/common/CK_Switch_Choc.sc
 P, BIG = 19.05, 24.0
 I3 = [[1.0, 0.0, 0.0], [0.0, 1.0, 0.0], [0.0, 0.0, 1.0]]
 
@@ -49,8 +49,8 @@ MACRO_2U = flat([(-1.5 * BIG, -BIG)])
 
 C = "hardware/common/"
 BASE = {"H3A_Base": C + "H3A_Base_Choc.sc", "H3A_ConnectorLayer": C + "H3A_ConnectorLayer_Choc.sc",
-        "H3A_SwitchPlate": C + "H3A_SwitchPlate_Choc.sc", "H3A_Switch": C + "H3A_Switch_Choc.sc",
-        "H3A_Keycap_1u": C + "H3A_Keycap_1u_Choc.sc", "H3A_Keycap_2u": C + "H3A_Keycap_2u_Choc.sc"}
+        "H3A_SwitchPlate": C + "H3A_SwitchPlate_Choc.sc", "H3A_Switch": C + "CK_Switch_Choc.sc",
+        "H3A_Keycap_1u": C + "CK_Keycap_1u_Choc.sc", "H3A_Keycap_2u": C + "H3A_Keycap_2u_Choc.sc"}
 V = "hardware/versions/"
 ONE = flat([(0, 0)])
 VARIANTS = {  # name: (folder, part swaps, dropped components, added {component: (design, body, placements)}, 1u keys, 2u keys[, sub-assembly])
@@ -66,14 +66,14 @@ VARIANTS = {  # name: (folder, part swaps, dropped components, added {component:
                                 ("H3A_Keycap_2u",),
                                 {"H3A_Keyguard": (V + "4_one_finger/H3A_Keyguard_OneFinger_5x4_Choc.sc", "Keyguard", ONE)},
                                 GRID_5X4, []),
-    "H3A_Choc_5_SplitLeft": ("5_split_left", {**BASE, "H3A_Keycap_2u": V + "5_split_left/H3A_Keycap_2u_24_Choc.sc"},
+    "H3A_Choc_5_SplitLeft": ("5_split_left", {**BASE, "H3A_Keycap_2u": V + "5_split_left/CK_Keycap_2u_24_Choc.sc"},
                              ("H3A_Base", "H3A_ConnectorLayer", "H3A_SwitchPlate", "H3A_ControllerPod", "H3A_MCU"),
                              {"H3A_SplitCase_L": (V + "5_split_left/H3A_SplitCase_L.sc", "Case", ONE),
                               "H3A_Keyguard_Index": (V + "5_split_left/H3A_Keyguard_Index_5x4.sc", "Keyguard", ONE),
                               "H3A_Keyguard_Pinky": (V + "5_split_left/H3A_Keyguard_Side_2x2.sc", "Keyguard", wing(-1, [(34, 0)])),
                               "H3A_Keyguard_Thumb": (V + "5_split_left/H3A_Keyguard_Thumb_2x3.sc", "Keyguard", wing(1, [(34, -36)]))},
                              SPLIT_1U, SPLIT_2U),
-    "H3A_Choc_6_RestThumb": ("6_rest_thumb", {**BASE, "H3A_Keycap_2u": V + "5_split_left/H3A_Keycap_2u_24_Choc.sc"},
+    "H3A_Choc_6_RestThumb": ("6_rest_thumb", {**BASE, "H3A_Keycap_2u": V + "5_split_left/CK_Keycap_2u_24_Choc.sc"},
                              ("H3A_Base", "H3A_ConnectorLayer", "H3A_SwitchPlate", "H3A_ControllerPod", "H3A_MCU"),
                              {"H3A_ModuleCase": (V + "6_rest_thumb/H3A_ModuleCase_3x4.sc", "Case", flat([PINKY_C, INDEX_C])),
                               "H3A_ThumbCase": (V + "6_rest_thumb/H3A_ThumbCase_2x3.sc", "Case", flat([THUMB_C])),
@@ -85,11 +85,11 @@ VARIANTS = {  # name: (folder, part swaps, dropped components, added {component:
                               "H3A_Pico": (C + "H3A_Pico_RP2040.sc", "Pico", PICO_AT),
                               "H3A_RestBoard": (V + "6_rest_thumb/H3A_RestBoard.sc", "RestBoard", REST_BOARD_AT)},
                              REST_1U, REST_2U),
-    "H3A_Choc_7_MacroPad": ("7_macro_pad", {**BASE, "H3A_Keycap_2u": V + "5_split_left/H3A_Keycap_2u_24_Choc.sc"},
+    "CK_Choc_7_MacroPad": ("7_macro_pad", {**BASE, "H3A_Keycap_2u": V + "5_split_left/CK_Keycap_2u_24_Choc.sc"},
                             ("H3A_Base", "H3A_ConnectorLayer", "H3A_SwitchPlate", "H3A_ControllerPod", "H3A_MCU"),
-                            {"H3A_MacroCase": (V + "7_macro_pad/case/H3A_MacroCase_5x3.sc", "Case", ONE),
-                             "H3A_Keyguard_Macro": (V + "7_macro_pad/case/H3A_Keyguard_Macro_5x3.sc", "Keyguard", ONE)},
-                            MACRO_1U, MACRO_2U, "H3A_MacroPad"),
+                            {"CK_MacroCase": (V + "7_macro_pad/case/CK_MacroCase_5x3.sc", "Case", ONE),
+                             "CK_Keyguard_Macro": (V + "7_macro_pad/case/CK_Keyguard_Macro_5x3.sc", "Keyguard", ONE)},
+                            MACRO_1U, MACRO_2U, "CK_MacroPad"),
 }
 
 def matrix(R, t, dz=0.0):  # assembly transforms are row-vector: rows 0-2 = images of the axes, row 3 = translation
@@ -138,6 +138,7 @@ def build(name, folder, swaps, drop, added, keys_1u, keys_2u, sub=None):
         d["components"].append({"id": s_id, "name": sub, "parent": 0})
         occ.append({"component": s_id, "grounded": True, "id": s_id + 1, "name": f"{sub}:1", "parent": 0, "transform": matrix(I3, (0, 0, 0))})
     d["occurrences"], d["next_id"], d["name"] = occ, nid, name
+    if name.startswith("CK_"): d = json.loads(json.dumps(d).replace("H3A_", "CK_"))  # component names inherited from SRC
     used = {f.get("step_blob") for f in d["features"]}
     dst = f"hardware/versions/{folder}/{name}.solidcraft"
     with zipfile.ZipFile(dst, "w", zipfile.ZIP_DEFLATED) as z:

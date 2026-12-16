@@ -260,7 +260,7 @@ Status: **OPEN** · **PARTIAL** · **DONE**
 ## Backlog (optional, not scheduled)
 
 - **B1 – Web configurator (R15):** Vial or another browser-based tool for remapping without reflashing. Macro pad: done
-  on branch `MacroPad` (`web/flasher/`, QMK keymap `h3a_macro:via`), untested on hardware. Edits go to a draft that
+  on branch `MacroPad` (`web/flasher/`, QMK keymap `ck_macro:via`), untested on hardware. Edits go to a draft that
   can be saved under a name; "Apply to pad" writes it to the pad.
 - **B2 – Mouse functions (R16):** right-click and cursor keys through QMK `mousekey`.
 - **B3 – Custom PCB:** flexible or segmented PCB instead of hand-wiring, after the presentation.

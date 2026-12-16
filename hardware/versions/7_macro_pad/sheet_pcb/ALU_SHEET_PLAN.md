@@ -19,7 +19,7 @@ The case has an open bottom. A plate closes the cavity, protects the wiring and 
 It adds 0.5 mm of height. Before you close the case, the wiring test and the QMK install must pass (`../BUILD.md` sections 4–6): BOOTSEL is
 only reachable with the plate off.
 
-To add later: screw bosses for the plate in `H3A_MacroCase_5x3`, if tape turns out to be too weak.
+To add later: screw bosses for the plate in `CK_MacroCase_5x3`, if tape turns out to be too weak.
 
 ## 2. Sheet PCB – traces cut from the sheet (no soldering)
 
@@ -40,10 +40,10 @@ Files:
 
 | File | Use |
 |---|---|
-| `../print/H3A_SheetPCB_L1_columns.stl`, `../print/H3A_SheetPCB_L2_rows.stl` | print instead of the foil L1/L2 (same settings, channels up) |
-| `../print/H3A_FoilPCB_L3_base.stl` | L3 is unchanged |
-| `../print/H3A_SheetPCB_F1_cut.svg`, `../print/H3A_SheetPCB_F2_cut.svg` | 1:1 cutting templates, top view. The black areas are the pieces and the white dots are the holes to punch |
-| `H3A_SheetPCB_5x3.step` | model (layers + reference Pico H). Interference check: none |
+| `../print/CK_SheetPCB_L1_columns.stl`, `../print/CK_SheetPCB_L2_rows.stl` | print instead of the foil L1/L2 (same settings, channels up) |
+| `../print/CK_FoilPCB_L3_base.stl` | L3 is unchanged |
+| `../print/CK_SheetPCB_F1_cut.svg`, `../print/CK_SheetPCB_F2_cut.svg` | 1:1 cutting templates, top view. The black areas are the pieces and the white dots are the holes to punch |
+| `CK_SheetPCB_5x3.step` | model (layers + reference Pico H). Interference check: none |
 
 Steps:
 

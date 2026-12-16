@@ -30,7 +30,7 @@ re-export it after a change.
   (see `docs/H3A_Project_Summary.md`). The cost: letters are no longer in QWERTZ positions.
 - **Dished caps:** guide the finger to the key centre without anything on top of the board. Weaker than a keyguard.
 
-## Option 2 firmware (`software/h3a_qmk/keyboards/h3a_5x4/`)
+## Option 2 firmware (`software/ck_qmk/keyboards/h3a_5x4/`)
 
 - 4 x 5 matrix on the H3A pins without GP4 (row) and GP10 (column). Layers Base / Mirror / Num, all one-shot.
 - **Draft key assignment, not the optimised O8.** The O8 assignment is not in the repo. Rule used: most frequent

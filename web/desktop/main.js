@@ -6,6 +6,8 @@ const path = require('path');
 const { pathToFileURL } = require('url');
 
 const ORIGIN = 'app://h3a';
+// Keep the pre-rename data folder and origin: saved configs from v0.1.0 live there.
+app.setPath('userData', path.join(app.getPath('appData'), 'H3A Keyboard Setup'));
 // Packaged: extraResources copies flasher/ and bootable/ next to the app (see package.json "build").
 const base = app.isPackaged ? process.resourcesPath : path.resolve(__dirname, '..', '..');
 const dirs = app.isPackaged
@@ -13,7 +15,7 @@ const dirs = app.isPackaged
   : { page: path.join(base, 'web', 'flasher'), firmware: path.join(base, 'bootable') };
 const { resolveFile } = require(path.join(dirs.page, 'files.js'));
 
-// Only the H3A pad (VIA) and the RP2040 boot ROM, whatever the page asks for.
+// Only the CK pad (VIA) and the RP2040 boot ROM, whatever the page asks for.
 const DEVICES = [{ vendorId: 0xfeed, productId: 0x4835 }, { vendorId: 0x2e8a, productId: 0x0003 }];
 const ours = (d) => DEVICES.some((x) => x.vendorId === d.vendorId && x.productId === d.productId);
 const fromUs = (url) => { try { return new URL(url).origin === ORIGIN; } catch { return false; } };
@@ -40,7 +42,7 @@ function devices(ses) {
 
 function createWindow() {
   const win = new BrowserWindow({
-    width: 1280, height: 900, minWidth: 380, title: 'H3A Keyboard Setup', autoHideMenuBar: true,
+    width: 1280, height: 900, minWidth: 380, title: 'CustomKeyboards Setup', autoHideMenuBar: true,
     webPreferences: { contextIsolation: true, nodeIntegration: false, sandbox: true },
   });
   // Links to other sites open in the normal browser, never inside the app.

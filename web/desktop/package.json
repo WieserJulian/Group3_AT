@@ -1,8 +1,8 @@
 {
-  "name": "h3a-keyboard-setup",
-  "productName": "H3A Keyboard Setup",
+  "name": "customkeyboards-setup",
+  "productName": "CustomKeyboards Setup",
   "version": "0.1.0",
-  "description": "Configure the H3A macro pad keys and install its firmware (desktop build of web/flasher).",
+  "description": "Configure the CK macro pad keys and install its firmware (desktop build of web/flasher).",
   "main": "main.js",
   "private": true,
   "scripts": {
@@ -35,10 +35,10 @@
       "output": "dist"
     },
     "nsis": {
-      "artifactName": "H3A-Keyboard-Setup-Installer-${version}.${ext}"
+      "artifactName": "CustomKeyboards-Setup-Installer-${version}.${ext}"
     },
     "portable": {
-      "artifactName": "H3A-Keyboard-Setup-Portable-${version}.${ext}"
+      "artifactName": "CustomKeyboards-Setup-Portable-${version}.${ext}"
     }
   },
   "devDependencies": {

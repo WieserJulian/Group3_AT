@@ -163,7 +163,7 @@ class DiodeHowTo(Flowable):
 
 def page_footer(c, doc):
     c.saveState(); c.setFont("Helvetica", 7); c.setFillColor(colors.grey)
-    c.drawString(15 * mm, 8 * mm, "H3A macro pad v7 - build plan  |  sources: hardware/versions/7_macro_pad/BUILD.md, README.md")
+    c.drawString(15 * mm, 8 * mm, "CK macro pad v7 - build plan  |  sources: hardware/versions/7_macro_pad/BUILD.md, README.md")
     c.drawRightString(282 * mm, 8 * mm, f"page {doc.page}"); c.restoreState()
 
 
@@ -171,17 +171,17 @@ story = []
 P = lambda t, st=B: story.append(Paragraph(t, st))
 
 # ---- page 1: print + parts
-P("H3A Macro Pad v7 (5x3, Word shortcuts) - Build Plan", H1)
+P("CK Macro Pad v7 (5x3, Word shortcuts) - Build Plan", H1)
 P("Order of work: <b>1</b> print fit tests  <b>2</b> print parts  <b>3</b> check the diodes  "
   "<b>4</b> hand-wire in the case straight to the Pico, testing after every row  <b>5</b> final test, glue the Pico, close the case.")
 P("1. What to print", H2)
 story.append(tbl([
     ["", "#", "File (folder print/)", "Qty", "Orientation", "Settings (PLA)"],
     ["[ ]", "0", "../../common/keycaps/choc_v1_cap_fit_0.00 / 0.05 / 0.10 / 0.15 / 0.20.stl", "1 each", "top on the bed, legs up", "0.12 mm layers, 100 % infill"],
-    ["[ ]", "1", "H3A_MacroCase_5x3.stl (134 x 86 x 11.2 mm)", "1", "plate on the bed, open bottom up, no supports", "0.2 mm, 3 walls, 20 % infill"],
-    ["[ ]", "2", "H3A_Keyguard_Macro_5x3.stl (134 x 86 x 14.8 mm)", "1", "guard top on the bed, posts up, no supports", "0.2 mm, 3 walls, 20 % infill"],
-    ["[ ]", "3", "H3A_Keycap_1u_Choc.stl (18 x 18 mm)", "10 (+3 blanks)", "top on the bed, legs up", "0.12 mm, 100 % infill"],
-    ["[ ]", "4", "H3A_Keycap_2u_24_Choc.stl (42 x 18 mm, Rückgängig)", "1", "top on the bed, legs up", "0.12 mm, 100 % infill"],
+    ["[ ]", "1", "CK_MacroCase_5x3.stl (134 x 86 x 11.2 mm)", "1", "plate on the bed, open bottom up, no supports", "0.2 mm, 3 walls, 20 % infill"],
+    ["[ ]", "2", "CK_Keyguard_Macro_5x3.stl (134 x 86 x 14.8 mm)", "1", "guard top on the bed, posts up, no supports", "0.2 mm, 3 walls, 20 % infill"],
+    ["[ ]", "3", "CK_Keycap_1u_Choc.stl (18 x 18 mm)", "10 (+3 blanks)", "top on the bed, legs up", "0.12 mm, 100 % infill"],
+    ["[ ]", "4", "CK_Keycap_2u_24_Choc.stl (42 x 18 mm, Rückgängig)", "1", "top on the bed, legs up", "0.12 mm, 100 % infill"],
 ], [10 * mm, 8 * mm, 90 * mm, 22 * mm, 65 * mm, 50 * mm]))
 story.append(Spacer(1, 4))
 P("<b>Print 0 first</b>: try each fit cap on a real switch (value engraved under the cap). If 0.10 is not the best, "
@@ -224,7 +224,7 @@ story.append(PageBreak())
 # ---- page 3: case wiring
 P("4. Hand-wiring in the case - seen from below", H1)
 P("Case upside down (keys on the table), <b>back wall / USB away from you</b>. Left and right are mirrored compared to the top view. "
-  "Same routing as the 3D model <font face='Courier'>H3A_MacroPad_Wiring_5x3.sc</font>. Keep wiring below the switch pins (Z -6 ... -10).")
+  "Same routing as the 3D model <font face='Courier'>CK_MacroPad_Wiring_5x3.sc</font>. Keep wiring below the switch pins (Z -6 ... -10).")
 story.append(CaseBottom())
 story.append(Spacer(1, 4))
 story.append(tbl([
@@ -265,8 +265,8 @@ story.append(PageBreak())
 
 # ---- page 5: real firmware
 P("7. Get the Pico ready: install the QMK firmware", H1)
-P("The test sketch only checks the wiring - the pad does not type with it. The real firmware is QMK <i>h3a_macro</i>, keymap <i>via</i> "
-  "(file <font face='Courier'>h3a_macro_via.uf2</font>, rows GP22/18/16, cols GP27/19/26/21, COL2ROW - the same pin map for hand wiring and foil PCB). "
+P("The test sketch only checks the wiring - the pad does not type with it. The real firmware is QMK <i>ck_macro</i>, keymap <i>via</i> "
+  "(file <font face='Courier'>ck_macro_via.uf2</font>, rows GP22/18/16, cols GP27/19/26/21, COL2ROW - the same pin map for hand wiring and foil PCB). "
   "It is installed with the web page <font face='Courier'>web/flasher</font>; afterwards the keys can be changed there without installing again.")
 P("Put the Pico into update mode (a drive called RPI-RP2 appears)", H2)
 story.append(tbl([
@@ -279,7 +279,7 @@ P("Install", H2)
 story.append(checkbox_rows([
     "Open the web page in <b>Chrome or Edge</b> on a computer: the hosted link, or locally <font face='Courier'>cd web/flasher</font> then "
     "<font face='Courier'>node test/serve.js 8000</font> and open <font face='Courier'>http://localhost:8000/#firmware</font>",
-    "Tab <b>Update firmware</b>: choose <b>H3A macro pad (QMK, VIA)</b> - the page checks the file (\"Ready: ... RP2040\")",
+    "Tab <b>Update firmware</b>: choose <b>CK macro pad (QMK, VIA)</b> - the page checks the file (\"Ready: ... RP2040\")",
     "Pico in update mode (table above), then <b>Install to the RPI-RP2 drive</b>: pick the drive RPI-RP2, allow saving",
     "The drive disappears by itself after a few seconds: the pad restarts with QMK. No browser? Use <b>Download the file</b> and drag it onto RPI-RP2",
     "Tab <b>Configure keys</b> - <b>Connect to the macro pad</b>: the 11 keys show Fett, Kursiv, ... Speichern",
@@ -291,11 +291,11 @@ story.append(tbl([
     ["No RPI-RP2 drive", "BOOTSEL let go too early, or a charge-only USB cable", "hold BOOTSEL until the drive is there; try another cable"],
     ["\"Connect\" lists no pad", "still the test sketch or other firmware on it, or Firefox / Safari", "install QMK (above); use Chrome or Edge"],
     ["Keys type the wrong thing, e.g. Z and Y swapped", "Windows layout is English (US)", "set the keyboard layout to German"],
-    ["A whole row or column does nothing", "wiring, or a firmware with another pin map", "run the test sketch again (section 5); use h3a_macro_via.uf2"],
+    ["A whole row or column does nothing", "wiring, or a firmware with another pin map", "run the test sketch again (section 5); use ck_macro_via.uf2"],
     ["Pad worked, now a key is wrong", "it was changed on the web page", "Configure keys: pick the key, choose the shortcut again"],
 ], [70 * mm, 95 * mm, 87 * mm]))
 
 doc = SimpleDocTemplate(OUT, pagesize=landscape(A4), leftMargin=15 * mm, rightMargin=15 * mm, topMargin=12 * mm,
-                        bottomMargin=14 * mm, title="H3A Macro Pad v7 - Build Plan")
+                        bottomMargin=14 * mm, title="CK Macro Pad v7 - Build Plan")
 doc.build(story, onFirstPage=page_footer, onLaterPages=page_footer)
 print("ok", OUT)

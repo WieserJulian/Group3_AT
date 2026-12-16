@@ -1,7 +1,7 @@
 #include <stdarg.h>
-// H3A macro pad v7 – wiring test for the Raspberry Pi Pico (Arduino IDE, "Raspberry Pi Pico/RP2040" core by
+// CK macro pad v7 – wiring test for the Raspberry Pi Pico (Arduino IDE, "Raspberry Pi Pico/RP2040" core by
 // Earle Philhower). Open the Serial Monitor at 115200 baud. Pins and keys follow hardware/versions/7_macro_pad/README.md
-// (one pin map for hand wiring and foil PCB, same as QMK software/h3a_qmk/keyboards/h3a_macro/keyboard.json).
+// (one pin map for hand wiring and foil PCB, same as QMK software/ck_qmk/keyboards/ck_macro/keyboard.json).
 //   - At start (and on 's'): checks for solder bridges (GPIO to GND, row to row, row to column...). Press NO key then.
 //   - Then press every key once: each press prints the key and whether the diode is right.
 //   - 'l' lists the keys not tested yet.
@@ -64,7 +64,7 @@ void setup() {
   Serial.begin(115200);
   for (uint32_t t = millis(); !Serial && millis() - t < 5000;) {}
   delay(200);
-  Serial.println("H3A macro pad wiring test. Keys: s = short test, l = list untested keys");
+  Serial.println("CK macro pad wiring test. Keys: s = short test, l = list untested keys");
   shortTest();
 }
 

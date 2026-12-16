@@ -1,7 +1,7 @@
 name: firmware
 on:
   push:
-    paths: ['software/h3a_qmk/**', '.github/workflows/firmware.yml']
+    paths: ['software/ck_qmk/**', '.github/workflows/firmware.yml']
   workflow_dispatch:
 jobs:
   build:
@@ -12,8 +12,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: git clone --depth 1 --recurse-submodules --shallow-submodules https://github.com/qmk/qmk_firmware /qmk
-      - run: cp -r software/h3a_qmk/keyboards/* /qmk/keyboards/
-      - run: qmk compile -kb h3a_macro -km via
+      - run: cp -r software/ck_qmk/keyboards/* /qmk/keyboards/
+      - run: qmk compile -kb ck_macro -km via
         working-directory: /qmk
       - uses: actions/upload-artifact@v4
         with:

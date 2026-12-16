@@ -154,7 +154,7 @@
     const lines = [...$('test-log').rows].reverse().map((r) => [...r.cells].map((c) => c.textContent).join('\t'));
     const a = document.createElement('a');
     a.href = URL.createObjectURL(new Blob([lines.join('\r\n') + '\r\n'], { type: 'text/plain' }));
-    a.download = 'h3a-key-log.txt';
+    a.download = 'ck-key-log.txt';
     document.body.append(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(a.href), 60000);
     status('Saved "' + a.download + '" to your Downloads folder.', 'ok');

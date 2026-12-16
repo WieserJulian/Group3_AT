@@ -1,12 +1,12 @@
 # Version 7 macro pad – real PCB (KiCad 10)
 
-The simplest board for the pad: 2 layers, no vias, all through-hole. Same pin map and firmware (`h3a_macro`) as the
+The simplest board for the pad: 2 layers, no vias, all through-hole. Same pin map and firmware (`ck_macro`) as the
 hand-wired and foil builds, and it fits the same case. Columns run on the front, rows on the back.
 
 | File | Use |
 |---|---|
-| `H3A_MacroPad_PCB.kicad_pro` | KiCad project (schematic + board), switch footprint in `H3A.pretty` |
-| `H3A_MacroPad_PCB_gerbers.zip` | upload to the PCB fab: 121 x 73 mm, 2 layers, **1.6 mm** |
+| `CK_MacroPad_PCB.kicad_pro` | KiCad project (schematic + board), switch footprint in `CK.pretty` |
+| `CK_MacroPad_PCB_gerbers.zip` | upload to the PCB fab: 121 x 73 mm, 2 layers, **1.6 mm** |
 
 Parts: 11 Choc V1 switches, 11 x 1N4148 (DO-35), 1 Pico H. No L1–L3 prints and no stack screws.
 

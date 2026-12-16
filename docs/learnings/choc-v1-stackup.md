@@ -38,7 +38,7 @@ Drawing: [docs/kailh_choc_v1_drawing.png](../kailh_choc_v1_drawing.png) (top, si
 | Base standoffs (top) | −5.1 | −2.6 (+2.5 mm) |
 
 - **Check this:** cap underside (Z 7.0) to housing top (Z 4.0) = 3.0 mm = full travel, so **no margin**. Fix once the
-  housing height is measured (`housing_top_z` in `hardware/common/H3A_Switch_Choc.sc`, `CAP_Z` in
+  housing height is measured (`housing_top_z` in `hardware/common/CK_Switch_Choc.sc`, `CAP_Z` in
   `software/tools/build_assembly_choc.py`).
 - The switch dummy has its posts and pins (Kailh drawing, bottom Z −4.0). **The common PCB dummy
   (`H3A_ConnectorLayer_Choc`) still has no footprint holes**, so versions 0–4 report 29 pin/PCB interferences

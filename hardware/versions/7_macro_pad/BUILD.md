@@ -5,14 +5,14 @@
 | # | File | Qty | Orientation | Settings (PLA) |
 |---|------|-----|-------------|----------------|
 | 0 | `../../common/keycaps/choc_v1_cap_fit_0.00 … 0.20.stl` | 1 each | top on the bed, legs up | 0.12 mm layers, 100 % infill |
-| 1 | `H3A_MacroCase_5x3.stl` (134 x 86 x 13.2) | 1 | **plate on the bed**, open bottom up – no supports | 0.2 mm, 3 walls, 20 % infill |
-| 2 | `H3A_Keyguard_Macro_5x3.stl` (134 x 86 x 14.8) | 1 | **guard top on the bed**, posts up – no supports | 0.2 mm, 3 walls, 20 % infill |
-| 3 | `H3A_Keycap_1u_Choc.stl` (18 x 18) | 10 | top on the bed, legs up | 0.12 mm, 100 % infill |
-| 4 | `H3A_Keycap_2u_24_Choc.stl` (42 x 18, Rückgängig) | 1 | top on the bed, legs up | 0.12 mm, 100 % infill |
-| 5 | `H3A_FoilPCB_L1_columns.stl`, `_L2_rows.stl`, `_L3_base.stl` | 1 each | bottom on the bed, foil channels up | 0.2 mm (0.12 for L1/L2 if the 0.2 mm channels come out faint) – see README "Foil PCB" |
+| 1 | `CK_MacroCase_5x3.stl` (134 x 86 x 13.2) | 1 | **plate on the bed**, open bottom up – no supports | 0.2 mm, 3 walls, 20 % infill |
+| 2 | `CK_Keyguard_Macro_5x3.stl` (134 x 86 x 14.8) | 1 | **guard top on the bed**, posts up – no supports | 0.2 mm, 3 walls, 20 % infill |
+| 3 | `CK_Keycap_1u_Choc.stl` (18 x 18) | 10 | top on the bed, legs up | 0.12 mm, 100 % infill |
+| 4 | `CK_Keycap_2u_24_Choc.stl` (42 x 18, Rückgängig) | 1 | top on the bed, legs up | 0.12 mm, 100 % infill |
+| 5 | `CK_FoilPCB_L1_columns.stl`, `_L2_rows.stl`, `_L3_base.stl` | 1 each | bottom on the bed, foil channels up | 0.2 mm (0.12 for L1/L2 if the 0.2 mm channels come out faint) – see README "Foil PCB" |
 
 Print order: **0 first.** Try each fit cap on a real switch (value engraved under the cap). If 0.10 is not the best,
-change `fit_clear` in `hardware/common/H3A_Keycap_1u_Choc.sc` and `5_split_left/H3A_Keycap_2u_24_Choc.sc` and
+change `fit_clear` in `hardware/common/CK_Keycap_1u_Choc.sc` and `5_split_left/CK_Keycap_2u_24_Choc.sc` and
 re-export before printing 3 and 4. Then 1 – check a switch clips into a 13.8 mm cutout before printing the rest.
 Watch for elephant foot on 1 and 2 (bed face = the visible top) – it makes the cutouts and holes tight.
 
@@ -31,7 +31,7 @@ Watch for elephant foot on 1 and 2 (bed face = the visible top) – it makes the
 
 ## 3. Wiring order
 
-Follow the 3D layout `wiring/H3A_MacroPad_Wiring_5x3.sc` (look at it from below) and the pin table in `README.md`.
+Follow the 3D layout `wiring/CK_MacroPad_Wiring_5x3.sc` (look at it from below) and the pin table in `README.md`.
 
 1. **Test the Pico alone** (before any soldering): flash the test sketch (section 4), touch GP22 (pin 29) to GP27 (pin 32) with a
    wire → `Fett OK` must appear. This proves the toolchain.
@@ -81,7 +81,7 @@ Press each key once (one at a time). After every new key it lists what is still 
 
 ## 6. Get the Pico ready: install the QMK firmware
 
-The test sketch only checks the wiring. The real firmware is QMK `h3a_macro`, keymap `via` (`h3a_macro_via.uf2`, rows
+The test sketch only checks the wiring. The real firmware is QMK `ck_macro`, keymap `via` (`ck_macro_via.uf2`, rows
 GP22/18/16, cols GP27/19/26/21, `COL2ROW`; the same for hand wiring and foil PCB). Install it with `web/flasher`;
 afterwards keys are changed there without installing again.
 
@@ -97,7 +97,7 @@ afterwards keys are changed there without installing again.
 
 1. Open the page in Chrome or Edge: the hosted link, or `cd web/flasher && node test/serve.js 8000`, then
    `http://localhost:8000/#firmware`.
-2. Tab **Update firmware**: choose **H3A macro pad (QMK, VIA)**; the page checks the file.
+2. Tab **Update firmware**: choose **CK macro pad (QMK, VIA)**; the page checks the file.
 3. Pico in update mode, then **Install to the RPI-RP2 drive** and pick `RPI-RP2` (no File System Access: **Download
    the file** and drag it onto the drive).
 4. The drive disappears after a few seconds: the pad restarts with QMK.
@@ -108,4 +108,4 @@ afterwards keys are changed there without installing again.
 |---|---|---|
 | No RPI-RP2 drive | BOOTSEL let go too early, or a charge-only cable | hold BOOTSEL until the drive is there; other cable |
 | "Connect" lists no pad | test sketch / other firmware still on it, or Firefox/Safari | install QMK; use Chrome or Edge |
-| A whole row or column does nothing | wiring, or a firmware with another pin map | test sketch again (section 4); use `h3a_macro_via.uf2` |
+| A whole row or column does nothing | wiring, or a firmware with another pin map | test sketch again (section 4); use `ck_macro_via.uf2` |

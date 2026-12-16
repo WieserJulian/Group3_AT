@@ -2,7 +2,7 @@
 
 Three small boards, one per key module, plus a rest board with the Pico in the palm rest. Each key board has a
 connector, and cables run through the case notches into the rest. Same matrix and firmware as H3A
-(`software/h3a_qmk/keyboards/h3a`: rows GP0–GP4, columns GP5–GP10, `COL2ROW`).
+(`software/ck_qmk/keyboards/h3a`: rows GP0–GP4, columns GP5–GP10, `COL2ROW`).
 
 | Board | Qty | Size (mm) | Keys | Wires | CAD dummy |
 |---|---|---|---|---|---|
